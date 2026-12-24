@@ -1,0 +1,659 @@
+{
+  "status": "NEEDS HUMAN REVIEW",
+  "rubric": "Is every factual claim in the answer supported by the provided sources? Ignore style. Set human_grounded to false if any claim is not supported.",
+  "items": [
+    {
+      "id": "q001",
+      "question": "How do I restrict a path parameter to a fixed set of string values?",
+      "version": "0.168.4",
+      "answer": "You can restrict a path parameter to a fixed set of string values by declaring it as an `Enum`. FastAPI will automatically validate that the value matches one of the enum members. For example:\n\n```python\nfrom enum import Enum\nfrom fastapi import FastAPI, Path\n\napp = FastAPI()\n\nclass Item(str, Enum):\n    apple = \"apple\"\n    banana = \"banana\"\n    cherry = \"cherry\"\n\n@app.get(\"/items/{item_name}\")\nasync def read_item(item_name: Item = Path(...)):\n    return {\"item_name\": item_name.value}\n```\n\nIn this example, `item_name` can only be `apple`, `banana`, or `cherry`. If a different value is supplied, FastAPI will return a validation error.",
+      "cited_sources": [
+        {
+          "chunk_id": "0.168.4:tutorial/path-params.md#path-parameters-path-parameters-predefined-values-predefined-values:0",
+          "heading_path": "Path Parameters { #path-parameters } > Predefined values { #predefined-values }",
+          "text": "Path Parameters { #path-parameters } > Predefined values { #predefined-values }\n\nIf you have a *path operation* that receives a *path parameter*, but you want the possible valid *path parameter* values to be predefined, you can use a standard Python <abbr title=\"Enumeration\">`Enum`</abbr>."
+        }
+      ],
+      "judge_grounded": true,
+      "judge_unsupported_claims": [],
+      "human_grounded": true
+    },
+    {
+      "id": "q002",
+      "question": "How do I make a query parameter optional in a FastAPI endpoint?",
+      "version": "0.168.4",
+      "answer": "In FastAPI a query parameter is optional when you give it a default value (commonly `None`). You can declare it either directly with a default or via `Annotated`/`Query`. For example:\n\n```python\nfrom fastapi import FastAPI, Query\nfrom typing import Annotated\n\napp = FastAPI()\n\n# Simple optional parameter\n@app.get(\"/items/\")\nasync def read_items(q: str | None = None):\n    return {\"q\": q}\n\n# Optional with validation using Annotated\n@app.get(\"/items/annotated\")\nasync def read_items_annotated(q: Annotated[str | None, Query(min_length=3)] = None):\n    return {\"q\": q}\n\n# Optional parameter model\nfrom pydantic import BaseModel\nfrom datetime import date\n\nclass DateRange(BaseModel):\n    start: date\n    end: date\n\n@app.get(\"/items/range\")\nasync def read_items_range(date_range: Annotated[DateRange | None, Query()] = None):\n    return {\"date_range\": date_range}\n```\n\nIn each case the parameter is optional because it has a default (`None`). If you omit the parameter in the request URL, FastAPI will use the default value. If you want the parameter to be required, simply omit the default value.\n\nSources: [1], [2], [3], [4], [5]",
+      "cited_sources": [
+        {
+          "chunk_id": "0.168.4:tutorial/query-params.md#query-parameters-query-parameters-optional-parameters-optional-parameters:0",
+          "heading_path": "Query Parameters { #query-parameters } > Optional parameters { #optional-parameters }",
+          "text": "Query Parameters { #query-parameters } > Optional parameters { #optional-parameters }\n\nThe same way, you can declare optional query parameters, by setting their default to `None`:\n\n```python\nfrom fastapi import FastAPI\n\napp = FastAPI()\n\n@app.get(\"/items/{item_id}\")\nasync def read_item(item_id: str, q: str | None = None):\n    if q:\n        return {\"item_id\": item_id, \"q\": q}\n    return {\"item_id\": item_id}\n```\n\nIn this case, the function parameter `q` will be optional, and will be `None` by default.\n\n/// tip\n\nAlso notice that **FastAPI** is smart enough to notice that the path parameter `item_id` is a path parameter and `q` is not, so, it's a query parameter.\n\n///"
+        },
+        {
+          "chunk_id": "0.168.4:tutorial/query-params.md#query-parameters-query-parameters-required-query-parameters-required-query-parameters:0",
+          "heading_path": "Query Parameters { #query-parameters } > Required query parameters { #required-query-parameters }",
+          "text": "Query Parameters { #query-parameters } > Required query parameters { #required-query-parameters }\n\nWhen you declare a default value for non-path parameters (for now, we have only seen query parameters), then it is not required.\n\nIf you don't want to add a specific value but just make it optional, set the default as `None`.\n\nBut when you want to make a query parameter required, you can just not declare any default value:\n\n```python\nfrom fastapi import FastAPI\n\napp = FastAPI()\n\n@app.get(\"/items/{item_id}\")\nasync def read_user_item(item_id: str, needy: str):\n    item = {\"item_id\": item_id, \"needy\": needy}\n    return item\n```\n\nHere the query parameter `needy` is a required query parameter of type `str`.\n\nIf you open in your browser a URL like:\n\n```\nhttp://127.0.0.1:8000/items/foo-item\n```\n\n...without adding the required parameter `needy`, you will see an error like:\n\n```JSON\n{\n  \"detail\": [\n    {\n      \"type\": \"missing\",\n      \"loc\": [\n        \"query\",\n        \"needy\"\n      ],\n      \"msg\":"
+        },
+        {
+          "chunk_id": "0.168.4:tutorial/query-params-str-validations.md#query-parameters-and-string-validations-query-parameters-and-string-validations-required-parameters-required-parameters-required-parameters-and-none-required-parameters-and-none:0",
+          "heading_path": "Query Parameters and String Validations { #query-parameters-and-string-validations } > Required parameters { #required-parameters } > Required parameters and `None` { #required-parameters-and-none }",
+          "text": "Query Parameters and String Validations { #query-parameters-and-string-validations } > Required parameters { #required-parameters } > Required parameters and `None` { #required-parameters-and-none }\n\nThe type `str | None` allows `None` as a Python value, but it does not make a query parameter optional. Without a default value, the parameter is still required:\n\n```python\nfrom typing import Annotated\n\nfrom fastapi import FastAPI, Query\n\napp = FastAPI()\n\n@app.get(\"/items/\")\nasync def read_items(q: Annotated[str | None, Query(min_length=3)]):\n    results = {\"items\": [{\"item_id\": \"Foo\"}, {\"item_id\": \"Bar\"}]}\n    if q:\n        results.update({\"q\": q})\n    return results\n```\n\nQuery parameter values arrive as strings and have no built-in representation of `None`. Sending `?q=None` or `?q=null` sends the strings `\"None\"` and `\"null\"`, respectively. Sending `?q=` sends an empty string, which fails the `min_length=3` validation in this example.\n\nTo allow clients to omit `q` and use `None` as its "
+        },
+        {
+          "chunk_id": "0.168.4:tutorial/query-param-models.md#query-parameter-models-query-parameter-models-optional-query-parameter-models-optional-query-parameter-models:0",
+          "heading_path": "Query Parameter Models { #query-parameter-models } > Optional Query Parameter Models { #optional-query-parameter-models }",
+          "text": "Query Parameter Models { #query-parameter-models } > Optional Query Parameter Models { #optional-query-parameter-models }\n\nDeclare a query parameter model with `| None` and a default of `None` to make the group optional.\n\n```python\nfrom datetime import date\nfrom typing import Annotated\n\nfrom fastapi import FastAPI, Query\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\nclass DateRange(BaseModel):\n    start: date\n    end: date\n\n@app.get(\"/items/\")\nasync def read_items(\n    limit: int = 10,\n    date_range: Annotated[DateRange | None, Query()] = None,\n):\n    return {\"limit\": limit, \"date_range\": date_range}\n```\n\nIf neither `start` nor `end` is sent, `date_range` is `None`. If either is sent, FastAPI validates the model and requires both fields.\n\nUsing `| None` without a default still makes the parameter required.\n\nExtra parameters follow the model's `extra` configuration. Ignored extras do not make the model present.\n\nOpenAPI lists the group's fields individually and marks them as optiona"
+        },
+        {
+          "chunk_id": "0.168.4:tutorial/query-params-str-validations.md#query-parameters-and-string-validations-query-parameters-and-string-validations-alternative-old-query-as-the-default-value-alternative-old-query-as-the-default-value:0",
+          "heading_path": "Query Parameters and String Validations { #query-parameters-and-string-validations } > Alternative (old): `Query` as the default value { #alternative-old-query-as-the-default-value }",
+          "text": "Query Parameters and String Validations { #query-parameters-and-string-validations } > Alternative (old): `Query` as the default value { #alternative-old-query-as-the-default-value }\n\nPrevious versions of FastAPI (before <dfn title=\"before 2023-03\">0.95.0</dfn>) required you to use `Query` as the default value of your parameter, instead of putting it in `Annotated`, there's a high chance that you will see code using it around, so I'll explain it to you.\n\n/// tip\n\nFor new code and whenever possible, use `Annotated` as explained above. There are multiple advantages (explained below) and no disadvantages. \ud83c\udf70\n\n///\n\nThis is how you would use `Query()` as the default value of your function parameter, setting the parameter `max_length` to 50:\n\n```python\nfrom fastapi import FastAPI, Query\n\napp = FastAPI()\n\n@app.get(\"/items/\")\nasync def read_items(q: str | None = Query(default=None, max_length=50)):\n    results = {\"items\": [{\"item_id\": \"Foo\"}, {\"item_id\": \"Bar\"}]}\n    if q:\n        results.updat"
+        }
+      ],
+      "judge_grounded": true,
+      "judge_unsupported_claims": [],
+      "human_grounded": true
+    },
+    {
+      "id": "q003",
+      "question": "What happens when I declare a query parameter with type `bool`?",
+      "version": "0.168.4",
+      "answer": "When you declare a query parameter with type `bool`, FastAPI automatically converts the incoming string value to a Python boolean. It treats values such as `1`, `True`, `true`, `on`, `yes` (in any case variation) as `True`, and values such as `0`, `false`, `off`, `no` as `False`. If the parameter is omitted, FastAPI uses the default value you specified (e.g., `False`). An empty value (`?param=`) or an unrecognized value (e.g., `?param=maybe`) triggers a 422 validation error.",
+      "cited_sources": [
+        {
+          "chunk_id": "0.168.4:tutorial/query-params.md#query-parameters-query-parameters-query-parameter-type-conversion-query-parameter-type-conversion:0",
+          "heading_path": "Query Parameters { #query-parameters } > Query parameter type conversion { #query-parameter-type-conversion }",
+          "text": "Query Parameters { #query-parameters } > Query parameter type conversion { #query-parameter-type-conversion }\n\nYou can also declare `bool` types, and they will be converted:\n\n```python\nfrom fastapi import FastAPI\n\napp = FastAPI()\n\n@app.get(\"/items/{item_id}\")\nasync def read_item(item_id: str, q: str | None = None, short: bool = False):\n    item = {\"item_id\": item_id}\n    if q:\n        item.update({\"q\": q})\n    if not short:\n        item.update(\n            {\"description\": \"This is an amazing item that has a long description\"}\n        )\n    return item\n```\n\nIn this case, if you go to:\n\n```\nhttp://127.0.0.1:8000/items/foo?short=1\n```\n\nor\n\n```\nhttp://127.0.0.1:8000/items/foo?short=True\n```\n\nor\n\n```\nhttp://127.0.0.1:8000/items/foo?short=true\n```\n\nor\n\n```\nhttp://127.0.0.1:8000/items/foo?short=on\n```\n\nor\n\n```\nhttp://127.0.0.1:8000/items/foo?short=yes\n```\n\nor any other case variation (uppercase, first letter in uppercase, etc), your function will see the parameter `short` with a `bool` value "
+        }
+      ],
+      "judge_grounded": true,
+      "judge_unsupported_claims": [],
+      "human_grounded": true
+    },
+    {
+      "id": "q004",
+      "question": "How can an endpoint accept the same query parameter multiple times as a list?",
+      "version": "0.168.4",
+      "answer": "To let an endpoint accept the same query parameter multiple times and receive the values as a list, declare the parameter with a list type and wrap it with FastAPI\u2019s `Query` (or `Annotated` with `Query`). For example:\n\n```python\nfrom typing import Annotated\nfrom fastapi import FastAPI, Query\n\napp = FastAPI()\n\n@app.get(\"/items/\")\nasync def read_items(q: Annotated[list[str] | None, Query()] = None):\n    return {\"q\": q}\n```\n\nA request such as `http://localhost:8000/items/?q=foo&q=bar` will return `{\"q\": [\"foo\", \"bar\"]}`. You can also provide a default list if no values are supplied:\n\n```python\n@app.get(\"/items/\")\nasync def read_items(q: Annotated[list[str], Query()] = [\"foo\", \"bar\"]):\n    return {\"q\": q}\n```\n\n(See source [1] and [2] for details.)",
+      "cited_sources": [
+        {
+          "chunk_id": "0.168.4:tutorial/query-params-str-validations.md#query-parameters-and-string-validations-query-parameters-and-string-validations-query-parameter-list-multiple-values-query-parameter-list-multiple-values:0",
+          "heading_path": "Query Parameters and String Validations { #query-parameters-and-string-validations } > Query parameter list / multiple values { #query-parameter-list-multiple-values }",
+          "text": "Query Parameters and String Validations { #query-parameters-and-string-validations } > Query parameter list / multiple values { #query-parameter-list-multiple-values }\n\nWhen you define a query parameter explicitly with `Query` you can also declare it to receive a list of values, or said in another way, to receive multiple values.\n\nFor example, to declare a query parameter `q` that can appear multiple times in the URL, you can write:\n\n```python\nfrom typing import Annotated\n\nfrom fastapi import FastAPI, Query\n\napp = FastAPI()\n\n@app.get(\"/items/\")\nasync def read_items(q: Annotated[list[str] | None, Query()] = None):\n    query_items = {\"q\": q}\n    return query_items\n```\n\nThen, with a URL like:\n\n```\nhttp://localhost:8000/items/?q=foo&q=bar\n```\n\nyou would receive the multiple `q` *query parameters'* values (`foo` and `bar`) in a Python `list` inside your *path operation function*, in the *function parameter* `q`.\n\nSo, the response to that URL would be:\n\n```JSON\n{\n  \"q\": [\n    \"foo\",\n    \"bar"
+        },
+        {
+          "chunk_id": "0.168.4:tutorial/query-params-str-validations.md#query-parameters-and-string-validations-query-parameters-and-string-validations-query-parameter-list-multiple-values-query-parameter-list-multiple-values-query-parameter-list-multiple-values-with-defaults-query-parameter-list-multiple-values-with-defaults:0",
+          "heading_path": "Query Parameters and String Validations { #query-parameters-and-string-validations } > Query parameter list / multiple values { #query-parameter-list-multiple-values } > Query parameter list / multiple values with defaults { #query-parameter-list-multiple-values-with-defaults }",
+          "text": "Query Parameters and String Validations { #query-parameters-and-string-validations } > Query parameter list / multiple values { #query-parameter-list-multiple-values } > Query parameter list / multiple values with defaults { #query-parameter-list-multiple-values-with-defaults }\n\nYou can also define a default `list` of values if none are provided:\n\n```python\nfrom typing import Annotated\n\nfrom fastapi import FastAPI, Query\n\napp = FastAPI()\n\n@app.get(\"/items/\")\nasync def read_items(q: Annotated[list[str], Query()] = [\"foo\", \"bar\"]):\n    query_items = {\"q\": q}\n    return query_items\n```\n\nIf you go to:\n\n```\nhttp://localhost:8000/items/\n```\n\nthe default of `q` will be: `[\"foo\", \"bar\"]` and your response will be:\n\n```JSON\n{\n  \"q\": [\n    \"foo\",\n    \"bar\"\n  ]\n}\n```\n\n#### Using just `list` { #using-just-list }\n\nYou can also use `list` directly instead of `list[str]`:\n\n```python\nfrom typing import Annotated\n\nfrom fastapi import FastAPI, Query\n\napp = FastAPI()\n\n@app.get(\"/items/\")\nasync def read_i"
+        }
+      ],
+      "judge_grounded": true,
+      "judge_unsupported_claims": [],
+      "human_grounded": true
+    },
+    {
+      "id": "q005",
+      "question": "How do I validate that a numeric path parameter is greater than or equal to 1?",
+      "version": "0.168.4",
+      "answer": "Use FastAPI\u2019s `Path` (or `Query`) with the `ge` (greater\u2011than\u2011or\u2011equal) constraint. For example:\n\n```python\nfrom typing import Annotated\nfrom fastapi import FastAPI, Path\n\napp = FastAPI()\n\n@app.get(\"/items/{item_id}\")\nasync def read_items(\n    item_id: Annotated[int, Path(title=\"The ID of the item to get\", ge=1)],\n    q: str = None,\n):\n    return {\"item_id\": item_id, \"q\": q}\n```\n\nHere `ge=1` ensures that `item_id` must be an integer greater than or equal to\u202f1.",
+      "cited_sources": [
+        {
+          "chunk_id": "0.168.4:tutorial/path-params-numeric-validations.md#path-parameters-and-numeric-validations-path-parameters-and-numeric-validations-number-validations-greater-than-or-equal-number-validations-greater-than-or-equal:0",
+          "heading_path": "Path Parameters and Numeric Validations { #path-parameters-and-numeric-validations } > Number validations: greater than or equal { #number-validations-greater-than-or-equal }",
+          "text": "Path Parameters and Numeric Validations { #path-parameters-and-numeric-validations } > Number validations: greater than or equal { #number-validations-greater-than-or-equal }\n\nWith `Query` and `Path` (and others you'll see later) you can declare number constraints.\n\nHere, with `ge=1`, `item_id` will need to be an integer number \"`g`reater than or `e`qual\" to `1`.\n\n```python\nfrom typing import Annotated\n\nfrom fastapi import FastAPI, Path\n\napp = FastAPI()\n\n@app.get(\"/items/{item_id}\")\nasync def read_items(\n    item_id: Annotated[int, Path(title=\"The ID of the item to get\", ge=1)], q: str\n):\n    results = {\"item_id\": item_id}\n    if q:\n        results.update({\"q\": q})\n    return results\n```"
+        },
+        {
+          "chunk_id": "0.168.4:tutorial/path-params-numeric-validations.md#path-parameters-and-numeric-validations-path-parameters-and-numeric-validations-recap-recap:0",
+          "heading_path": "Path Parameters and Numeric Validations { #path-parameters-and-numeric-validations } > Recap { #recap }",
+          "text": "Path Parameters and Numeric Validations { #path-parameters-and-numeric-validations } > Recap { #recap }\n\nWith `Query`, `Path` (and others you haven't seen yet) you can declare metadata and string validations in the same ways as with [Query Parameters and String Validations](query-params-str-validations.md).\n\nAnd you can also declare numeric validations:\n\n* `gt`: `g`reater `t`han\n* `ge`: `g`reater than or `e`qual\n* `lt`: `l`ess `t`han\n* `le`: `l`ess than or `e`qual\n\n/// note\n\n`Query`, `Path`, and other classes you will see later are subclasses of a common `Param` class.\n\nAll of them share the same parameters for additional validation and metadata you have seen.\n\n///\n\n/// note | Technical Details\n\nWhen you import `Query`, `Path` and others from `fastapi`, they are actually functions.\n\nThat when called, return instances of classes of the same name.\n\nSo, you import `Query`, which is a function. And when you call it, it returns an instance of a class also named `Query`.\n\nThese functions are"
+        }
+      ],
+      "judge_grounded": true,
+      "judge_unsupported_claims": [],
+      "human_grounded": true
+    },
+    {
+      "id": "q006",
+      "question": "How do I define a JSON request body schema in FastAPI?",
+      "version": "0.168.4",
+      "answer": "In FastAPI you define a JSON request\u2011body schema by creating a **Pydantic model** (a class that inherits from `pydantic.BaseModel`) and using that model as the type of a function parameter. FastAPI will automatically:\n\n1. Read the request body as JSON.\n2. Convert the JSON into an instance of your model.\n3. Validate the data against the model\u2019s field types and constraints.\n4. Expose the model\u2019s JSON schema in the generated OpenAPI spec, which powers the interactive docs.\n\n```python\nfrom fastapi import FastAPI\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\nclass Item(BaseModel):\n    name: str\n    description: str | None = None\n    price: float\n    tax: float | None = None\n\n@app.put(\"/items/{item_id}\")\nasync def update_item(item_id: int, item: Item):\n    return {\"item_id\": item_id, \"item\": item}\n```\n\nIf you want to provide example payloads for the docs you can wrap the model with `Body()` and supply `examples`:\n\n```python\nfrom typing import Annotated\nfrom fastapi import Body\n\n@app.put(\"/items/{item_id}\")\nasync def update_item(\n    item_id: int,\n    item: Annotated[\n        Item,\n        Body(\n            examples=[\n                {\n                    \"name\": \"Foo\",\n                    \"description\": \"A very nice Item\",\n                    \"price\": 35.4,\n                    \"tax\": 3.2,\n                }\n            ],\n        ),\n    ],\n):\n    return {\"item_id\": item_id, \"item\": item}\n```\n\nThe resulting OpenAPI JSON (available at `/openapi.json`) will include the schema for `Item` and any examples you added, which the automatic docs use to display request bodies.",
+      "cited_sources": [
+        {
+          "chunk_id": "0.168.4:tutorial/body.md#request-body-request-body-results-results:0",
+          "heading_path": "Request Body { #request-body } > Results { #results }",
+          "text": "Request Body { #request-body } > Results { #results }\n\nWith just that Python type declaration, **FastAPI** will:\n\n* Read the body of the request as JSON.\n* Convert the corresponding types (if needed).\n* Validate the data.\n    * If the data is invalid, it will return a nice and clear error, indicating exactly where and what was the incorrect data.\n* Give you the received data in the parameter `item`.\n    * As you declared it in the function to be of type `Item`, you will also have all the editor support (completion, etc) for all of the attributes and their types.\n* Generate [JSON Schema](https://json-schema.org) definitions for your model, you can also use them anywhere else you like if it makes sense for your project.\n* Those schemas will be part of the generated OpenAPI schema, and used by the automatic documentation <abbr title=\"User Interfaces\">UIs</abbr>."
+        },
+        {
+          "chunk_id": "0.168.4:tutorial/first-steps.md#first-steps-first-steps-openapi-openapi:0",
+          "heading_path": "First Steps { #first-steps } > OpenAPI { #openapi }",
+          "text": "First Steps { #first-steps } > OpenAPI { #openapi }\n\n**FastAPI** generates a \"schema\" with all your API using the **OpenAPI** standard for defining APIs.\n\n#### \"Schema\" { #schema }\n\nA \"schema\" is a definition or description of something. Not the code that implements it, but just an abstract description.\n\n#### API \"schema\" { #api-schema }\n\nIn this case, [OpenAPI](https://github.com/OAI/OpenAPI-Specification) is a specification that dictates how to define a schema of your API.\n\nThis schema definition includes your API paths, the possible parameters they take, etc.\n\n#### Data \"schema\" { #data-schema }\n\nThe term \"schema\" might also refer to the shape of some data, like a JSON content.\n\nIn that case, it would mean the JSON attributes, and data types they have, etc.\n\n#### OpenAPI and JSON Schema { #openapi-and-json-schema }\n\nOpenAPI defines an API schema for your API. And that schema includes definitions (or \"schemas\") of the data sent and received by your API using **JSON Schema**, the stan"
+        },
+        {
+          "chunk_id": "0.168.4:tutorial/schema-extra-example.md#declare-request-example-data-declare-request-example-data-examples-in-json-schema-openapi-examples-in-json-schema-openapi-body-with-examples-body-with-examples:0",
+          "heading_path": "Declare Request Example Data { #declare-request-example-data } > `examples` in JSON Schema - OpenAPI { #examples-in-json-schema-openapi } > `Body` with `examples` { #body-with-examples }",
+          "text": "Declare Request Example Data { #declare-request-example-data } > `examples` in JSON Schema - OpenAPI { #examples-in-json-schema-openapi } > `Body` with `examples` { #body-with-examples }\n\nHere we pass `examples` containing one example of the data expected in `Body()`:\n\n```python\nfrom typing import Annotated\n\nfrom fastapi import Body, FastAPI\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\nclass Item(BaseModel):\n    name: str\n    description: str | None = None\n    price: float\n    tax: float | None = None\n\n@app.put(\"/items/{item_id}\")\nasync def update_item(\n    item_id: int,\n    item: Annotated[\n        Item,\n        Body(\n            examples=[\n                {\n                    \"name\": \"Foo\",\n                    \"description\": \"A very nice Item\",\n                    \"price\": 35.4,\n                    \"tax\": 3.2,\n                }\n            ],\n        ),\n    ],\n):\n    results = {\"item_id\": item_id, \"item\": item}\n    return results\n```"
+        }
+      ],
+      "judge_grounded": true,
+      "judge_unsupported_claims": [],
+      "human_grounded": true
+    },
+    {
+      "id": "q007",
+      "question": "How do I wrap a single Pydantic body parameter inside a top-level JSON key named after the parameter?",
+      "version": "0.168.4",
+      "answer": "Use FastAPI\u2019s `Body` parameter with `embed=True` on the Pydantic model argument. This tells FastAPI to expect the model under a top\u2011level key that matches the parameter name. For example:\n\n```python\nfrom typing import Annotated\nfrom fastapi import Body, FastAPI\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\nclass Item(BaseModel):\n    name: str\n    description: str | None = None\n    price: float\n    tax: float | None = None\n\n@app.put(\"/items/{item_id}\")\nasync def update_item(item_id: int, item: Annotated[Item, Body(embed=True)]):\n    return {\"item_id\": item_id, \"item\": item}\n```\n\nWith `embed=True`, FastAPI expects a request body like:\n\n```json\n{\n  \"item\": {\n    \"name\": \"Foo\",\n    \"description\": \"The pretender\",\n    \"price\": 42.0,\n    \"tax\": 3.2\n  }\n}\n```\n\ninstead of the bare model JSON.",
+      "cited_sources": [
+        {
+          "chunk_id": "0.168.4:tutorial/body-multiple-params.md#body-multiple-parameters-body-multiple-parameters-embed-a-single-body-parameter-embed-a-single-body-parameter:0",
+          "heading_path": "Body - Multiple Parameters { #body-multiple-parameters } > Embed a single body parameter { #embed-a-single-body-parameter }",
+          "text": "Body - Multiple Parameters { #body-multiple-parameters } > Embed a single body parameter { #embed-a-single-body-parameter }\n\nLet's say you only have a single `item` body parameter from a Pydantic model `Item`.\n\nBy default, **FastAPI** will then expect its body directly.\n\nBut if you want it to expect a JSON with a key `item` and inside of it the model contents, as it does when you declare extra body parameters, you can use the special `Body` parameter `embed`:\n\n```Python\nitem: Annotated[Item, Body(embed=True)]\n```\n\nas in:\n\n```python\nfrom typing import Annotated\n\nfrom fastapi import Body, FastAPI\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\nclass Item(BaseModel):\n    name: str\n    description: str | None = None\n    price: float\n    tax: float | None = None\n\n@app.put(\"/items/{item_id}\")\nasync def update_item(item_id: int, item: Annotated[Item, Body(embed=True)]):\n    results = {\"item_id\": item_id, \"item\": item}\n    return results\n```\n\nIn this case **FastAPI** will expect a body like:\n"
+        }
+      ],
+      "judge_grounded": true,
+      "judge_unsupported_claims": [],
+      "human_grounded": true
+    },
+    {
+      "id": "q010",
+      "question": "How do I read a browser cookie value in an endpoint?",
+      "version": "0.168.4",
+      "answer": "To read a cookie sent by the browser in a FastAPI endpoint, declare a parameter that uses the `Cookie` dependency. For example:\n\n```python\nfrom typing import Annotated\nfrom fastapi import Cookie, FastAPI\n\napp = FastAPI()\n\n@app.get(\"/items/\")\nasync def read_items(ads_id: Annotated[str | None, Cookie()] = None):\n    return {\"ads_id\": ads_id}\n```\n\n`ads_id` will contain the value of the cookie named `ads_id` (or `None` if the cookie is missing). You can also group multiple cookie values into a Pydantic model:\n\n```python\nfrom typing import Annotated\nfrom fastapi import Cookie, FastAPI\nfrom pydantic import BaseModel\n\nclass Cookies(BaseModel):\n    session_id: str\n    fatebook_tracker: str | None = None\n    googall_tracker: str | None = None\n\n@app.get(\"/items/\")\nasync def read_items(cookies: Annotated[Cookies, Cookie()]):\n    return cookies\n```\n\nIn both cases FastAPI extracts the cookie values from the incoming request and passes them to the endpoint function.",
+      "cited_sources": [
+        {
+          "chunk_id": "0.168.4:tutorial/cookie-params.md#cookie-parameters-cookie-parameters-declare-cookie-parameters-declare-cookie-parameters:0",
+          "heading_path": "Cookie Parameters { #cookie-parameters } > Declare `Cookie` parameters { #declare-cookie-parameters }",
+          "text": "Cookie Parameters { #cookie-parameters } > Declare `Cookie` parameters { #declare-cookie-parameters }\n\nThen declare the cookie parameters using the same structure as with `Path` and `Query`.\n\nYou can define the default value as well as all the extra validation or annotation parameters:\n\n```python\nfrom typing import Annotated\n\nfrom fastapi import Cookie, FastAPI\n\napp = FastAPI()\n\n@app.get(\"/items/\")\nasync def read_items(ads_id: Annotated[str | None, Cookie()] = None):\n    return {\"ads_id\": ads_id}\n```\n\n/// note | Technical Details\n\n`Cookie` is a \"sister\" class of `Path` and `Query`. It also inherits from the same common `Param` class.\n\nBut remember that when you import `Query`, `Path`, `Cookie` and others from `fastapi`, those are actually functions that return special classes.\n\n///\n\n/// note\n\nTo declare cookies, you need to use `Cookie`, because otherwise the parameters would be interpreted as query parameters.\n\n///\n\n/// note\n\nHave in mind that, as **browsers handle cookies** in specia"
+        },
+        {
+          "chunk_id": "0.168.4:tutorial/cookie-params.md#cookie-parameters-cookie-parameters-import-cookie-import-cookie:0",
+          "heading_path": "Cookie Parameters { #cookie-parameters } > Import `Cookie` { #import-cookie }",
+          "text": "Cookie Parameters { #cookie-parameters } > Import `Cookie` { #import-cookie }\n\nFirst import `Cookie`:\n\n```python\nfrom typing import Annotated\n\nfrom fastapi import Cookie, FastAPI\n\napp = FastAPI()\n\n@app.get(\"/items/\")\nasync def read_items(ads_id: Annotated[str | None, Cookie()] = None):\n    return {\"ads_id\": ads_id}\n```"
+        },
+        {
+          "chunk_id": "0.168.4:tutorial/cookie-param-models.md#cookie-parameter-models-cookie-parameter-models-cookies-with-a-pydantic-model-cookies-with-a-pydantic-model:0",
+          "heading_path": "Cookie Parameter Models { #cookie-parameter-models } > Cookies with a Pydantic Model { #cookies-with-a-pydantic-model }",
+          "text": "Cookie Parameter Models { #cookie-parameter-models } > Cookies with a Pydantic Model { #cookies-with-a-pydantic-model }\n\nDeclare the **cookie** parameters that you need in a **Pydantic model**, and then declare the parameter as `Cookie`:\n\n```python\nfrom typing import Annotated\n\nfrom fastapi import Cookie, FastAPI\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\nclass Cookies(BaseModel):\n    session_id: str\n    fatebook_tracker: str | None = None\n    googall_tracker: str | None = None\n\n@app.get(\"/items/\")\nasync def read_items(cookies: Annotated[Cookies, Cookie()]):\n    return cookies\n```\n\n**FastAPI** will **extract** the data for **each field** from the **cookies** received in the request and give you the Pydantic model you defined."
+        }
+      ],
+      "judge_grounded": true,
+      "judge_unsupported_claims": [],
+      "human_grounded": true
+    },
+    {
+      "id": "q011",
+      "question": "Why does FastAPI convert underscores to hyphens in header parameter names?",
+      "version": "0.168.4",
+      "answer": "FastAPI converts underscores to hyphens in header parameter names because HTTP header names are conventionally written with hyphens (e.g., \"User-Agent\"), while Python variable names use snake_case. The conversion allows developers to write header parameters in a Python\u2011friendly style (e.g., \"user_agent\") while FastAPI automatically maps them to the correct HTTP header names for extraction and documentation. This default behavior ensures that header names match the standard HTTP format and remain case\u2011insensitive.",
+      "cited_sources": [
+        {
+          "chunk_id": "0.168.4:tutorial/header-param-models.md#header-parameter-models-header-parameter-models-disable-convert-underscores-disable-convert-underscores:0",
+          "heading_path": "Header Parameter Models { #header-parameter-models } > Disable Convert Underscores { #disable-convert-underscores }",
+          "text": "Header Parameter Models { #header-parameter-models } > Disable Convert Underscores { #disable-convert-underscores }\n\nThe same way as with regular header parameters, when you have underscore characters in the parameter names, they are **automatically converted to hyphens**.\n\nFor example, if you have a header parameter `save_data` in the code, the expected HTTP header will be `save-data`, and it will show up like that in the docs.\n\nIf for some reason you need to disable this automatic conversion, you can do it as well for Pydantic models for header parameters.\n\n```python\nfrom typing import Annotated\n\nfrom fastapi import FastAPI, Header\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\nclass CommonHeaders(BaseModel):\n    host: str\n    save_data: bool\n    if_modified_since: str | None = None\n    traceparent: str | None = None\n    x_tag: list[str] = []\n\n@app.get(\"/items/\")\nasync def read_items(\n    headers: Annotated[CommonHeaders, Header(convert_underscores=False)],\n):\n    return headers\n``"
+        },
+        {
+          "chunk_id": "0.168.4:tutorial/header-params.md#header-parameters-header-parameters-automatic-conversion-automatic-conversion:0",
+          "heading_path": "Header Parameters { #header-parameters } > Automatic conversion { #automatic-conversion }",
+          "text": "Header Parameters { #header-parameters } > Automatic conversion { #automatic-conversion }\n\n`Header` has a little extra functionality on top of what `Path`, `Query` and `Cookie` provide.\n\nMost of the standard headers are separated by a \"hyphen\" character, also known as the \"minus symbol\" (`-`).\n\nBut a variable like `user-agent` is invalid in Python.\n\nSo, by default, `Header` will convert the parameter names characters from underscore (`_`) to hyphen (`-`) to extract and document the headers.\n\nAlso, HTTP headers are case-insensitive, so, you can declare them with standard Python style (also known as \"snake_case\").\n\nSo, you can use `user_agent` as you normally would in Python code, instead of needing to capitalize the first letters as `User_Agent` or something similar.\n\nIf for some reason you need to disable automatic conversion of underscores to hyphens, set the parameter `convert_underscores` of `Header` to `False`:\n\n```python\nfrom typing import Annotated\n\nfrom fastapi import FastAPI, H"
+        }
+      ],
+      "judge_grounded": true,
+      "judge_unsupported_claims": [],
+      "human_grounded": true
+    },
+    {
+      "id": "q012",
+      "question": "How do I return only the fields that were actually set instead of all default values in a response model?",
+      "version": "0.168.4",
+      "answer": "Use the path\u2011operation decorator options that tell FastAPI to omit unset (default) fields when serialising the response. For example:\n\n```python\n@app.get(\"/items/{item_id}\", response_model=Item, response_model_exclude_unset=True)\nasync def read_item(item_id: str):\n    return items[item_id]\n```\n\nWith `response_model_exclude_unset=True` only the fields that were actually set in the returned data are included in the JSON response. You can also use `response_model_exclude_defaults=True` to drop fields whose values equal the model\u2019s defaults, or `response_model_exclude_none=True` to omit `None` values.\n\nThese options are described in the FastAPI documentation under *Response Model encoding parameters*.",
+      "cited_sources": [
+        {
+          "chunk_id": "0.168.4:tutorial/response-model.md#response-model-return-type-response-model-return-type-response-model-encoding-parameters-response-model-encoding-parameters-use-the-response-model-exclude-unset-parameter-use-the-response-model-exclude-unset-parameter:0",
+          "heading_path": "Response Model - Return Type { #response-model-return-type } > Response Model encoding parameters { #response-model-encoding-parameters } > Use the `response_model_exclude_unset` parameter { #use-the-response-model-exclude-unset-parameter }",
+          "text": "Response Model - Return Type { #response-model-return-type } > Response Model encoding parameters { #response-model-encoding-parameters } > Use the `response_model_exclude_unset` parameter { #use-the-response-model-exclude-unset-parameter }\n\nYou can set the *path operation decorator* parameter `response_model_exclude_unset=True`:\n\n```python\nfrom fastapi import FastAPI\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\nclass Item(BaseModel):\n    name: str\n    description: str | None = None\n    price: float\n    tax: float = 10.5\n    tags: list[str] = []\n\nitems = {\n    \"foo\": {\"name\": \"Foo\", \"price\": 50.2},\n    \"bar\": {\"name\": \"Bar\", \"description\": \"The bartenders\", \"price\": 62, \"tax\": 20.2},\n    \"baz\": {\"name\": \"Baz\", \"description\": None, \"price\": 50.2, \"tax\": 10.5, \"tags\": []},\n}\n\n@app.get(\"/items/{item_id}\", response_model=Item, response_model_exclude_unset=True)\nasync def read_item(item_id: str):\n    return items[item_id]\n```\n\nand those default values won't be included in the response, "
+        }
+      ],
+      "judge_grounded": true,
+      "judge_unsupported_claims": [],
+      "human_grounded": true
+    },
+    {
+      "id": "q013",
+      "question": "How do I declare that an endpoint can return one of two different Pydantic models?",
+      "version": "0.168.4",
+      "answer": "You can let FastAPI know that the response can be either of two Pydantic models by passing a `typing.Union` (or `Union`) to the `response_model` parameter of the path\u2011operation decorator.  The function\u2019s return type can be annotated as `Any` (or omitted) so that the editor knows you\u2019re intentionally returning different shapes.\n\n```python\nfrom typing import Any, Union\nfrom fastapi import FastAPI\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\nclass Success(BaseModel):\n    ok: bool\n    data: str\n\nclass Error(BaseModel):\n    ok: bool\n    error: str\n\n@app.get(\"/example\", response_model=Union[Success, Error])\nasync def example() -> Any:\n    # Some logic that decides which model to return\n    if some_condition:\n        return Success(ok=True, data=\"All good\")\n    else:\n        return Error(ok=False, error=\"Something went wrong\")\n```\n\nFastAPI will validate and document the response as either `Success` or `Error`.\n\nThis pattern is similar to how you can use `List[Item]` for a list of models (see source\u202f1).  The union works the same way, but you should avoid unions that mix Pydantic models with non\u2011Pydantic types like `Response` or plain `dict` unless you want FastAPI to treat them specially (source\u202f5 shows that a union of a `Response` and a `dict` is not allowed).",
+      "cited_sources": [
+        {
+          "chunk_id": "0.168.4:tutorial/response-model.md#response-model-return-type-response-model-return-type-response-model-parameter-response-model-parameter:0",
+          "heading_path": "Response Model - Return Type { #response-model-return-type } > `response_model` Parameter { #response-model-parameter }",
+          "text": "Response Model - Return Type { #response-model-return-type } > `response_model` Parameter { #response-model-parameter }\n\nThere are some cases where you need or want to return some data that is not exactly what the type declares.\n\nFor example, you could want to **return a dictionary** or a database object, but **declare it as a Pydantic model**. This way the Pydantic model would do all the data documentation, validation, etc. for the object that you returned (e.g. a dictionary or database object).\n\nIf you added the return type annotation, tools and editors would complain with a (correct) error telling you that your function is returning a type (e.g. a dict) that is different from what you declared (e.g. a Pydantic model).\n\nIn those cases, you can use the *path operation decorator* parameter `response_model` instead of the return type.\n\nYou can use the `response_model` parameter in any of the *path operations*:\n\n* `@app.get()`\n* `@app.post()`\n* `@app.put()`\n* `@app.delete()`\n* etc.\n\n```p"
+        },
+        {
+          "chunk_id": "0.168.4:tutorial/response-model.md#response-model-return-type-response-model-return-type-other-return-type-annotations-other-return-type-annotations-invalid-return-type-annotations-invalid-return-type-annotations:0",
+          "heading_path": "Response Model - Return Type { #response-model-return-type } > Other Return Type Annotations { #other-return-type-annotations } > Invalid Return Type Annotations { #invalid-return-type-annotations }",
+          "text": "Response Model - Return Type { #response-model-return-type } > Other Return Type Annotations { #other-return-type-annotations } > Invalid Return Type Annotations { #invalid-return-type-annotations }\n\nBut when you return some other arbitrary object that is not a valid Pydantic type (e.g. a database object) and you annotate it like that in the function, FastAPI will try to create a Pydantic response model from that type annotation, and will fail.\n\nThe same would happen if you had something like a <dfn title='A union between multiple types means \"any of these types\".'>union</dfn> between different types where one or more of them are not valid Pydantic types, for example this would fail \ud83d\udca5:\n\n```python\nfrom fastapi import FastAPI, Response\nfrom fastapi.responses import RedirectResponse\n\napp = FastAPI()\n\n@app.get(\"/portal\")\nasync def get_portal(teleport: bool = False) -> Response | dict:\n    if teleport:\n        return RedirectResponse(url=\"https://www.youtube.com/watch?v=dQw4w9WgXcQ\")\n    re"
+        }
+      ],
+      "judge_grounded": false,
+      "judge_unsupported_claims": [
+        "You can let FastAPI know that the response can be either of two Pydantic models by passing a typing.Union (or Union) to the response_model parameter of the path\u2011operation decorator.",
+        "FastAPI will validate and document the response as either Success or Error.",
+        "the union works the same way, but you should avoid unions that mix Pydantic models with non\u2011Pydantic types like Response or plain dict unless you want FastAPI to treat them specially (source\u202f5 shows that a union of a Response and a dict is not allowed)."
+      ],
+      "human_grounded": false
+    },
+    {
+      "id": "q014",
+      "question": "How do I make a POST endpoint return HTTP 201 Created?",
+      "version": "0.168.4",
+      "answer": "In FastAPI you can make a POST endpoint return a 201\u202fCreated response in two common ways:\n\n1. **Return a `Response` object directly** \u2013 e.g. a `JSONResponse` \u2013 and set its `status_code` to `status.HTTP_201_CREATED` (or the literal `201`).\n   ```python\n   from fastapi import FastAPI, status\n   from fastapi.responses import JSONResponse\n\n   app = FastAPI()\n\n   @app.put(\"/items/{item_id}\")\n   async def upsert_item(item_id: str, name: str, size: int):\n       # \u2026 create or update logic \u2026\n       return JSONResponse(status_code=status.HTTP_201_CREATED, content={\"name\": name, \"size\": size})\n   ```\n\n2. **Set the `status_code` on the path\u2011operation decorator**. FastAPI will use that code for successful responses.\n   ```python\n   @app.post(\"/items\", status_code=status.HTTP_201_CREATED)\n   async def create_item(name: str, size: int):\n       # \u2026 create logic \u2026\n       return {\"name\": name, \"size\": size}\n   ```\n\nEither approach will cause the client to receive a 201\u202fCreated status. The first method gives you more control (e.g., when you need to return different codes conditionally), while the second is concise for a single, fixed status.\n\n(See source\u00a0[2] for the `JSONResponse` example and source\u00a0[3] for the meaning of the 201 status code.)",
+      "cited_sources": [
+        {
+          "chunk_id": "0.168.4:advanced/additional-status-codes.md#additional-status-codes-additional-status-codes-additional-status-codes-additional-status-codes-1:0",
+          "heading_path": "Additional Status Codes { #additional-status-codes } > Additional status codes { #additional-status-codes_1 }",
+          "text": "Additional Status Codes { #additional-status-codes } > Additional status codes { #additional-status-codes_1 }\n\nIf you want to return additional status codes apart from the main one, you can do that by returning a `Response` directly, like a `JSONResponse`, and set the additional status code directly.\n\nFor example, let's say that you want to have a *path operation* that allows updating items, and returns HTTP status codes of 200 \"OK\" when successful.\n\nBut you also want it to accept new items. And when the items didn't exist before, it creates them, and returns an HTTP status code of 201 \"Created\".\n\nTo achieve that, import `JSONResponse`, and return your content there directly, setting the `status_code` that you want:\n\n```python\nfrom typing import Annotated\n\nfrom fastapi import Body, FastAPI, status\nfrom fastapi.responses import JSONResponse\n\napp = FastAPI()\n\nitems = {\"foo\": {\"name\": \"Fighters\", \"size\": 6}, \"bar\": {\"name\": \"Tenders\", \"size\": 3}}\n\n@app.put(\"/items/{item_id}\")\nasync def up"
+        },
+        {
+          "chunk_id": "0.168.4:tutorial/response-status-code.md#response-status-code-response-status-code-about-http-status-codes-about-http-status-codes:0",
+          "heading_path": "Response Status Code { #response-status-code } > About HTTP status codes { #about-http-status-codes }",
+          "text": "Response Status Code { #response-status-code } > About HTTP status codes { #about-http-status-codes }\n\n/// note\n\nIf you already know what HTTP status codes are, skip to the next section.\n\n///\n\nIn HTTP, you send a numeric status code of 3 digits as part of the response.\n\nThese status codes have an associated name to help recognize them, but the important part is the number.\n\nIn short:\n\n* `100 - 199` are for \"Information\". You rarely use them directly.  Responses with these status codes cannot have a body.\n* **`200 - 299`** are for \"Successful\" responses. These are the ones you would use the most.\n    * `200` is the default status code, which means everything was \"OK\".\n    * Another example would be `201`, \"Created\". It is commonly used after creating a new record in the database.\n    * A special case is `204`, \"No Content\".  This response is used when there is no content to return to the client, and so the response must not have a body.\n* **`300 - 399`** are for \"Redirection\".  Response"
+        }
+      ],
+      "judge_grounded": false,
+      "judge_unsupported_claims": [
+        "Set the `status_code` on the path\u2011operation decorator to return 201\u202fCreated is not supported by the provided sources.",
+        "Reference to source [3] which does not exist in the provided material.",
+        "The claim that the first method gives you more control (e.g., when you need to return different codes conditionally) is not supported by the provided sources.",
+        "The statement that either approach will cause the client to receive a 201\u202fCreated status is not directly supported by the provided sources."
+      ],
+      "human_grounded": false
+    },
+    {
+      "id": "q015",
+      "question": "What extra package do I need to install before using `Form` parameters?",
+      "version": "0.168.4",
+      "answer": "You need to install the `python-multipart` package.",
+      "cited_sources": [
+        {
+          "chunk_id": "0.168.4:tutorial/request-forms-and-files.md#request-forms-and-files-request-forms-and-files:0",
+          "heading_path": "Request Forms and Files { #request-forms-and-files }",
+          "text": "Request Forms and Files { #request-forms-and-files }\n\nYou can define files and form fields at the same time using `File` and `Form`.\n\n/// note\n\nTo receive uploaded files and/or form data, first install [`python-multipart`](https://github.com/Kludex/python-multipart).\n\nAdd it to your project:\n\n```console\n$ uv add python-multipart\n```\n\n///"
+        }
+      ],
+      "judge_grounded": true,
+      "judge_unsupported_claims": [],
+      "human_grounded": true
+    },
+    {
+      "id": "q016",
+      "question": "How do I handle uploaded files in a FastAPI route using `UploadFile`?",
+      "version": "0.168.4",
+      "answer": "To handle uploaded files with FastAPI you import `UploadFile` (and optionally `File`) from `fastapi`, declare a path\u2011operation function parameter of type `UploadFile`, and then use the file\u2011like interface that FastAPI gives you. For example:\n\n```python\nfrom fastapi import FastAPI, UploadFile, File\n\napp = FastAPI()\n\n@app.post(\"/uploadfile/\")\nasync def upload(file: UploadFile = File(...)):\n    # Access metadata\n    filename = file.filename\n    content_type = file.content_type\n\n    # Read the file (async)\n    contents = await file.read()  # returns bytes\n\n    # Or stream it to disk\n    with open(f\"/tmp/{filename}\", \"wb\") as buffer:\n        for chunk in iter(lambda: await file.read(1024), b\"\"):\n            buffer.write(chunk)\n\n    # Close the file when done\n    await file.close()\n\n    return {\"filename\": filename, \"size\": len(contents)}\n```\n\nKey points:\n- `UploadFile` gives you a spooled temporary file that is kept in memory until a size limit and then written to disk, which is efficient for large uploads.\n- You can access metadata such as `filename`, `content_type`, and `headers`.\n- The `file` attribute is a file\u2011like object (`SpooledTemporaryFile`) that supports async `read`, `write`, `seek`, and `close`.\n- Using `File()` in the parameter default is optional when the type is already `UploadFile`.\n\nThis pattern lets you process, store, or forward uploaded files without loading the entire file into memory at once.",
+      "cited_sources": [
+        {
+          "chunk_id": "0.168.4:reference/uploadfile.md#uploadfile-class:0",
+          "heading_path": "`UploadFile` class",
+          "text": "`UploadFile` class\n\nYou can define *path operation function* parameters to be of the type `UploadFile` to receive files from the request.\n\nYou can import it directly from `fastapi`:\n\n```python\nfrom fastapi import UploadFile\n```\n\n::: fastapi.UploadFile\n    options:\n        members:\n            - file\n            - filename\n            - size\n            - headers\n            - content_type\n            - read\n            - write\n            - seek\n            - close"
+        },
+        {
+          "chunk_id": "0.168.4:tutorial/request-files.md#request-files-request-files-import-file-import-file:0",
+          "heading_path": "Request Files { #request-files } > Import `File` { #import-file }",
+          "text": "Request Files { #request-files } > Import `File` { #import-file }\n\nImport `File` and `UploadFile` from `fastapi`:\n\n```python\nfrom typing import Annotated\n\nfrom fastapi import FastAPI, File, UploadFile\n\napp = FastAPI()\n\n@app.post(\"/files/\")\nasync def create_file(file: Annotated[bytes, File()]):\n    return {\"file_size\": len(file)}\n\n@app.post(\"/uploadfile/\")\nasync def create_upload_file(file: UploadFile):\n    return {\"filename\": file.filename}\n```"
+        },
+        {
+          "chunk_id": "0.168.4:tutorial/request-files.md#request-files-request-files-file-parameters-with-uploadfile-file-parameters-with-uploadfile:0",
+          "heading_path": "Request Files { #request-files } > File Parameters with `UploadFile` { #file-parameters-with-uploadfile }",
+          "text": "Request Files { #request-files } > File Parameters with `UploadFile` { #file-parameters-with-uploadfile }\n\nDefine a file parameter with a type of `UploadFile`:\n\n```python\nfrom typing import Annotated\n\nfrom fastapi import FastAPI, File, UploadFile\n\napp = FastAPI()\n\n@app.post(\"/files/\")\nasync def create_file(file: Annotated[bytes, File()]):\n    return {\"file_size\": len(file)}\n\n@app.post(\"/uploadfile/\")\nasync def create_upload_file(file: UploadFile):\n    return {\"filename\": file.filename}\n```\n\nUsing `UploadFile` has several advantages over `bytes`:\n\n* You don't have to use `File()` in the default value of the parameter.\n* It uses a \"spooled\" file:\n    * A file stored in memory up to a maximum size limit, and after passing this limit it will be stored on disk.\n* This means that it will work well for large files like images, videos, large binaries, etc. without consuming all the memory.\n* You can get metadata from the uploaded file.\n* It has a [file-like](https://docs.python.org/3/glossary."
+        }
+      ],
+      "judge_grounded": false,
+      "judge_unsupported_claims": [
+        "The answer suggests streaming the uploaded file to disk using a loop with await file.read(1024), which is not directly supported by the provided sources"
+      ],
+      "human_grounded": false
+    },
+    {
+      "id": "q017",
+      "question": "How do I attach custom HTTP response headers when raising an `HTTPException`?",
+      "version": "0.168.4",
+      "answer": "You can pass a `headers` dictionary to the `HTTPException` constructor. For example:\n\n```python\nraise HTTPException(\n    status_code=404,\n    detail=\"Item not found\",\n    headers={\"X-Error\": \"There goes my error\"}\n)\n```\n\nThe key\u2011value pairs in the `headers` dict will be added to the HTTP response sent to the client.",
+      "cited_sources": [
+        {
+          "chunk_id": "0.168.4:tutorial/handling-errors.md#handling-errors-handling-errors-add-custom-headers-add-custom-headers:0",
+          "heading_path": "Handling Errors { #handling-errors } > Add custom headers { #add-custom-headers }",
+          "text": "Handling Errors { #handling-errors } > Add custom headers { #add-custom-headers }\n\nThere are some situations where it's useful to be able to add custom headers to the HTTP error. For example, for some types of security.\n\nYou probably won't need to use it directly in your code.\n\nBut in case you needed it for an advanced scenario, you can add custom headers:\n\n```python\nfrom fastapi import FastAPI, HTTPException\n\napp = FastAPI()\n\nitems = {\"foo\": \"The Foo Wrestlers\"}\n\n@app.get(\"/items-header/{item_id}\")\nasync def read_item_header(item_id: str):\n    if item_id not in items:\n        raise HTTPException(\n            status_code=404,\n            detail=\"Item not found\",\n            headers={\"X-Error\": \"There goes my error\"},\n        )\n    return {\"item\": items[item_id]}\n```"
+        }
+      ],
+      "judge_grounded": true,
+      "judge_unsupported_claims": [],
+      "human_grounded": true
+    },
+    {
+      "id": "q019",
+      "question": "How do I convert a Pydantic model containing a `datetime` into JSON-compatible types?",
+      "version": "0.168.4",
+      "answer": "Use FastAPI\u2019s `jsonable_encoder` to convert the Pydantic model into a JSON\u2011compatible Python data structure. It turns the model into a `dict` and automatically serialises `datetime` fields to ISO\u20118601 strings.\n\n```python\nfrom fastapi.encoders import jsonable_encoder\n\n# `item` is a Pydantic model instance that contains a `datetime` field\njson_compatible_item = jsonable_encoder(item)\n# `json_compatible_item` is now a plain dict with all values JSON\u2011serialisable\n```\n\nThe resulting structure can be safely stored in a JSON\u2011only database or passed to `json.dumps()`.",
+      "cited_sources": [
+        {
+          "chunk_id": "0.168.4:tutorial/encoder.md#json-compatible-encoder-json-compatible-encoder-using-the-jsonable-encoder-using-the-jsonable-encoder:0",
+          "heading_path": "JSON Compatible Encoder { #json-compatible-encoder } > Using the `jsonable_encoder` { #using-the-jsonable-encoder }",
+          "text": "JSON Compatible Encoder { #json-compatible-encoder } > Using the `jsonable_encoder` { #using-the-jsonable-encoder }\n\nLet's imagine that you have a database `fake_db` that only receives JSON compatible data.\n\nFor example, it doesn't receive `datetime` objects, as those are not compatible with JSON.\n\nSo, a `datetime` object would have to be converted to a `str` containing the data in [ISO format](https://en.wikipedia.org/wiki/ISO_8601).\n\nThe same way, this database wouldn't receive a Pydantic model (an object with attributes), only a `dict`.\n\nYou can use `jsonable_encoder` for that.\n\nIt receives an object, like a Pydantic model, and returns a JSON compatible version:\n\n```python\nfrom datetime import datetime\n\nfrom fastapi import FastAPI\nfrom fastapi.encoders import jsonable_encoder\nfrom pydantic import BaseModel\n\nfake_db = {}\n\nclass Item(BaseModel):\n    title: str\n    timestamp: datetime\n    description: str | None = None\n\napp = FastAPI()\n\n@app.put(\"/items/{id}\")\ndef update_item(id: str, "
+        }
+      ],
+      "judge_grounded": true,
+      "judge_unsupported_claims": [],
+      "human_grounded": true
+    },
+    {
+      "id": "q020",
+      "question": "How do I create a reusable dependency function and inject it into a route?",
+      "version": "0.168.4",
+      "answer": "To create a reusable dependency, define a normal (async or sync) function that performs the work you want to share, and then use FastAPI\u2019s `Depends` to inject it into a route. The dependency function can be called anywhere a dependency is needed, and FastAPI will execute it once per request (unless you disable caching). For example:\n\n```python\nfrom fastapi import FastAPI, Depends\n\n# 1. Define the reusable dependency\nasync def get_current_user():\n    # Perform authentication, database lookup, etc.\n    return {\"username\": \"alice\"}\n\napp = FastAPI()\n\n# 2. Inject the dependency into a path operation\n@app.get(\"/items\")\nasync def read_items(user: dict = Depends(get_current_user)):\n    return {\"user\": user, \"items\": [\"item1\", \"item2\"]}\n```\n\nYou can also register the dependency globally for all routes in an `APIRouter` or the whole app:\n\n```python\nrouter = APIRouter(prefix=\"/users\", dependencies=[Depends(get_current_user)])\n```\n\nor\n\n```python\napp = FastAPI(dependencies=[Depends(get_current_user)])\n```\n\nThis makes `get_current_user` run before every route that inherits the router or app, and its return value is injected into the route function. The dependency is reusable across multiple routes and routers.",
+      "cited_sources": [
+        {
+          "chunk_id": "0.168.4:release-notes.md#release-notes-0-62-0-2020-11-29-features:1",
+          "heading_path": "Release Notes > 0.62.0 (2020-11-29) > Features",
+          "text": "Release Notes > 0.62.0 (2020-11-29) > Features\n\nFor example:\n\n```Python\nfrom fastapi import FastAPI, Depends\n\nasync def some_dependency():\n    return\n\napp = FastAPI(dependencies=[Depends(some_dependency)])\n```\n\n**In `APIRouter`**\n\nThis allows setting the (mostly new) parameters (additionally to the already existing parameters):\n\n* `default_response_class`: updated to handle defaults in `APIRouter` and `include_router`. For example, it's not needed to set it explicitly when [creating callbacks](https://fastapi.tiangolo.com/advanced/openapi-callbacks/).\n* `dependencies`: to include \u2728 router-level dependencies \u2728 that apply to all the *path operations* in a router. Up to now, this was only possible with `include_router`.\n* `callbacks`: OpenAPI callbacks that apply to all the *path operations* in this router.\n* `deprecated`: to mark all the *path operations* in a router as deprecated.\n* `include_in_schema`: to allow excluding all the *path operations* in a router from the OpenAPI schema.\n* "
+        },
+        {
+          "chunk_id": "0.168.4:tutorial/dependencies/index.md#dependencies-dependencies-simple-usage-simple-usage:0",
+          "heading_path": "Dependencies { #dependencies } > Simple usage { #simple-usage }",
+          "text": "Dependencies { #dependencies } > Simple usage { #simple-usage }\n\nIf you look at it, *path operation functions* are declared to be used whenever a *path* and *operation* matches, and then **FastAPI** takes care of calling the function with the correct parameters, extracting the data from the request.\n\nActually, all (or most) of the web frameworks work in this same way.\n\nYou never call those functions directly. They are called by your framework (in this case, **FastAPI**).\n\nWith the Dependency Injection system, you can also tell **FastAPI** that your *path operation function* also \"depends\" on something else that should be executed before your *path operation function*, and **FastAPI** will take care of executing it and \"injecting\" the results.\n\nOther common terms for this same idea of \"dependency injection\" are:\n\n* resources\n* providers\n* services\n* injectables\n* components"
+        }
+      ],
+      "judge_grounded": false,
+      "judge_unsupported_claims": [
+        "The dependency function can be called anywhere a dependency is needed, and FastAPI will execute it once per request (unless you disable caching).",
+        "FastAPI can register the dependency globally for all routes via app = FastAPI(dependencies=[Depends(get_current_user)])"
+      ],
+      "human_grounded": false
+    },
+    {
+      "id": "q021",
+      "question": "How do I run cleanup code like closing a database session after a request finishes using a dependency?",
+      "version": "0.168.4",
+      "answer": "To run cleanup code (e.g., closing a database session) after a request finishes, define the dependency with a `yield` and let FastAPI handle the exit code. By default the dependency has `scope=\"request\"`, so the code after the `yield` runs **after the response is sent**. For example:\n\n```python\nfrom fastapi import Depends, FastAPI\nfrom sqlmodel import Session, create_engine\n\nengine = create_engine(\"postgresql+psycopg://\u2026\")\napp = FastAPI()\n\n# Dependency that yields a session and closes it afterward\n\ndef get_session():\n    with Session(engine) as session:\n        yield session\n        # exit code \u2013 runs after the response is sent\n        session.close()\n\n@app.get(\"/items\")\ndef read_items(session: Session = Depends(get_session)):\n    # use the session\n    return {\"items\": []}\n```\n\nIf you need the session to be closed **before** the response is sent (e.g., when the response is a `StreamingResponse` that does not need the session), set `scope=\"function\"` so the exit code runs after the path\u2011operation function returns but before the response is sent.\n\n```python\n@app.get(\"/stream\", dependencies=[Depends(get_session, scope=\"function\")])\ndef stream():\n    return StreamingResponse(...)\n```\n\nFor dependencies that should live for the whole application lifespan, use `scope=\"lifespan\"`; the cleanup runs at shutdown.\n\nThese behaviours are described in the Advanced Dependencies documentation and were updated in FastAPI 0.118.0 to run the exit code after the response is sent.",
+      "cited_sources": [
+        {
+          "chunk_id": "0.168.4:advanced/advanced-dependencies.md#advanced-dependencies-advanced-dependencies-limit-dependency-concurrency-limit-dependency-concurrency-close-the-session-before-allowing-another-one-close-the-session-before-allowing-another-one:0",
+          "heading_path": "Advanced Dependencies { #advanced-dependencies } > Limit dependency concurrency { #limit-dependency-concurrency } > Close the session before allowing another one { #close-the-session-before-allowing-another-one }",
+          "text": "Advanced Dependencies { #advanced-dependencies } > Limit dependency concurrency { #limit-dependency-concurrency } > Close the session before allowing another one { #close-the-session-before-allowing-another-one }\n\nIn this example, `get_session` uses `yield`. The session counts toward the limit until the exit code finishes closing it.\n\nThe dependency's `scope` determines when that exit code runs:\n\n* With `scope=\"request\"`, the default, it runs after the response is sent.\n* With `scope=\"function\"`, it runs after the *path operation function* finishes, before sending the response.\n* With `scope=\"lifespan\"`, it runs at application shutdown. Requests share the value created at startup. If you share a database pool this way and want to limit concurrent sessions, put `max_concurrency` on the dependency that gives each request a session, not on the one with `scope=\"lifespan\"`.\n\nYou can read more about [early exit and scope](../tutorial/dependencies/dependencies-with-yield.md#early-exit-and-sco"
+        },
+        {
+          "chunk_id": "0.168.4:release-notes.md#release-notes-0-118-0-2025-09-29-fixes:0",
+          "heading_path": "Release Notes > 0.118.0 (2025-09-29) > Fixes",
+          "text": "Release Notes > 0.118.0 (2025-09-29) > Fixes\n\n* \ud83d\udc1b Fix support for `StreamingResponse`s with dependencies with `yield` or `UploadFile`s, close after the response is done. PR [#14099](https://github.com/fastapi/fastapi/pull/14099) by [@tiangolo](https://github.com/tiangolo).\n\nBefore FastAPI 0.118.0, if you used a dependency with `yield`, it would run the exit code after the *path operation function* returned but right before sending the response.\n\nThis change also meant that if you returned a `StreamingResponse`, the exit code of the dependency with `yield` would have been already run.\n\nFor example, if you had a database session in a dependency with `yield`, the `StreamingResponse` would not be able to use that session while streaming data because the session would have already been closed in the exit code after `yield`.\n\nThis behavior was reverted in 0.118.0, to make the exit code after `yield` be executed after the response is sent.\n\nYou can read more about it in the docs for [Advanced"
+        }
+      ],
+      "judge_grounded": false,
+      "judge_unsupported_claims": [
+        "The answer claims you can set the dependency scope by passing `scope=\"function\"` to `Depends` (e.g., `Depends(get_session, scope=\"function\")`), but the provided sources do not mention this syntax."
+      ],
+      "human_grounded": false
+    },
+    {
+      "id": "q022",
+      "question": "How do I apply a dependency to every endpoint across my entire FastAPI app?",
+      "version": "0.168.4",
+      "answer": "To apply a dependency to every endpoint in a FastAPI application, declare the dependency when you create the `FastAPI` instance. Pass a list of `Depends(...)` objects to the `dependencies` argument of the `FastAPI` constructor. Every path operation in the app will then automatically receive that dependency.\n\n```python\nfrom fastapi import Depends, FastAPI\n\nasync def verify_token(x_token: str):\n    if x_token != \"fake-super-secret-token\":\n        raise HTTPException(status_code=400, detail=\"X-Token header invalid\")\n\napp = FastAPI(dependencies=[Depends(verify_token)])\n\n@app.get(\"/items/\")\nasync def read_items():\n    return [{\"item\": \"Portal Gun\"}]\n```\n\nThis global dependency is applied to all routes, regardless of whether they are added via `app.include_router()` or directly on the `app` object. (See the *Global Dependencies* section.)",
+      "cited_sources": [
+        {
+          "chunk_id": "0.168.4:tutorial/dependencies/global-dependencies.md#global-dependencies-global-dependencies:0",
+          "heading_path": "Global Dependencies { #global-dependencies }",
+          "text": "Global Dependencies { #global-dependencies }\n\nFor some types of applications you might want to add dependencies to the whole application.\n\nSimilar to the way you can [add `dependencies` to the *path operation decorators*](dependencies-in-path-operation-decorators.md), you can add them to the `FastAPI` application.\n\nIn that case, they will be applied to all the *path operations* in the application:\n\n```python\nfrom typing import Annotated\n\nfrom fastapi import Depends, FastAPI, Header, HTTPException\n\nasync def verify_token(x_token: Annotated[str, Header()]):\n    if x_token != \"fake-super-secret-token\":\n        raise HTTPException(status_code=400, detail=\"X-Token header invalid\")\n\nasync def verify_key(x_key: Annotated[str, Header()]):\n    if x_key != \"fake-super-secret-key\":\n        raise HTTPException(status_code=400, detail=\"X-Key header invalid\")\n    return x_key\n\napp = FastAPI(dependencies=[Depends(verify_token), Depends(verify_key)])\n\n@app.get(\"/items/\")\nasync def read_items():\n    re"
+        }
+      ],
+      "judge_grounded": false,
+      "judge_unsupported_claims": [
+        "This global dependency is applied to all routes, regardless of whether they are added via app.include_router() or directly on the app object."
+      ],
+      "human_grounded": false
+    },
+    {
+      "id": "q023",
+      "question": "How do I add HTTP middleware to run code before and after every request?",
+      "version": "0.168.4",
+      "answer": "To run code before and after every request in a FastAPI app, add an HTTP middleware. You can do this either with the decorator or the `add_middleware` method. The middleware function receives the incoming `Request` and a `call_next` function that forwards the request to the route handler. After awaiting `call_next(request)`, you can modify the returned `Response` before returning it. Example using the decorator:\n\n```python\nimport time\nfrom fastapi import FastAPI, Request\n\napp = FastAPI()\n\n@app.middleware(\"http\")\nasync def add_process_time_header(request: Request, call_next):\n    start_time = time.perf_counter()\n    response = await call_next(request)\n    process_time = time.perf_counter() - start_time\n    response.headers[\"X-Process-Time\"] = str(process_time)\n    return response\n```\n\nThis runs before any path operation receives the request and after the response is generated, before it is returned to the client. Alternatively, you can register a middleware class with `app.add_middleware(MiddlewareClass)`.",
+      "cited_sources": [
+        {
+          "chunk_id": "0.168.4:tutorial/middleware.md#middleware-middleware-create-a-middleware-create-a-middleware-before-and-after-the-response-before-and-after-the-response:0",
+          "heading_path": "Middleware { #middleware } > Create a middleware { #create-a-middleware } > Before and after the `response` { #before-and-after-the-response }",
+          "text": "Middleware { #middleware } > Create a middleware { #create-a-middleware } > Before and after the `response` { #before-and-after-the-response }\n\nYou can add code to be run with the `request`,  before any *path operation* receives it.\n\nAnd also after the `response` is generated, before returning it.\n\nFor example, you could add a custom header `X-Process-Time` containing the time in seconds that it took to process the request and generate a response:\n\n```python\nimport time\n\nfrom fastapi import FastAPI, Request\n\napp = FastAPI()\n\n@app.middleware(\"http\")\nasync def add_process_time_header(request: Request, call_next):\n    start_time = time.perf_counter()\n    response = await call_next(request)\n    process_time = time.perf_counter() - start_time\n    response.headers[\"X-Process-Time\"] = str(process_time)\n    return response\n```\n\n/// tip\n\nHere we use [`time.perf_counter()`](https://docs.python.org/3/library/time.html#time.perf_counter) instead of `time.time()` because it can be more precise for "
+        },
+        {
+          "chunk_id": "0.168.4:tutorial/middleware.md#middleware-middleware:0",
+          "heading_path": "Middleware { #middleware }",
+          "text": "Middleware { #middleware }\n\nYou can add middleware to **FastAPI** applications.\n\nA \"middleware\" is a function that works with every **request** before it is processed by any specific *path operation*. And also with every **response** before returning it.\n\n* It takes each **request** that comes to your application.\n* It can then do something to that **request** or run any needed code.\n* Then it passes the **request** to be processed by the rest of the application (by some *path operation*).\n* It then takes the **response** generated by the application (by some *path operation*).\n* It can do something to that **response** or run any needed code.\n* Then it returns the **response**.\n\n/// note | Technical Details\n\nIf you have dependencies with `yield`, the exit code will run *after* the middleware.\n\nIf there were any background tasks (covered in the [Background Tasks](background-tasks.md) section, you will see it later), they will run *after* all the middleware.\n\n///"
+        },
+        {
+          "chunk_id": "0.168.4:tutorial/middleware.md#middleware-middleware-create-a-middleware-create-a-middleware:0",
+          "heading_path": "Middleware { #middleware } > Create a middleware { #create-a-middleware }",
+          "text": "Middleware { #middleware } > Create a middleware { #create-a-middleware }\n\nTo create a middleware you use the decorator `@app.middleware(\"http\")` on top of a function.\n\nThe middleware function receives:\n\n* The `request`.\n* A function `call_next` that will receive the `request` as a parameter.\n    * This function will pass the `request` to the corresponding *path operation*.\n    * Then it returns the `response` generated by the corresponding *path operation*.\n* You can then further modify the `response` before returning it.\n\n```python\nimport time\n\nfrom fastapi import FastAPI, Request\n\napp = FastAPI()\n\n@app.middleware(\"http\")\nasync def add_process_time_header(request: Request, call_next):\n    start_time = time.perf_counter()\n    response = await call_next(request)\n    process_time = time.perf_counter() - start_time\n    response.headers[\"X-Process-Time\"] = str(process_time)\n    return response\n```\n\n/// tip\n\nKeep in mind that custom proprietary headers can be added [using the `X-` prefix]("
+        }
+      ],
+      "judge_grounded": false,
+      "judge_unsupported_claims": [
+        "The answer claims you can add middleware using the add_middleware method, which is not mentioned in the provided sources.",
+        "The answer claims you can register a middleware class with app.add_middleware(MiddlewareClass), which is not supported by the provided sources."
+      ],
+      "human_grounded": false
+    },
+    {
+      "id": "q024",
+      "question": "How do I enable CORS for a frontend running on a different origin?",
+      "version": "0.168.4",
+      "answer": "To allow a frontend that runs on a different origin to talk to your FastAPI backend, add the CORS middleware to the FastAPI app and configure it with the frontend\u2019s origin. For example:\n\n```python\nfrom fastapi import FastAPI\nfrom fastapi.middleware.cors import CORSMiddleware\n\napp = FastAPI()\n\norigins = [\n    \"http://localhost:8080\",  # your frontend origin\n    # add any other origins you want to allow\n]\n\napp.add_middleware(\n    CORSMiddleware,\n    allow_origins=origins,\n    allow_credentials=True,\n    allow_methods=[\"*\"],   # or specify ['GET', 'POST', ...]\n    allow_headers=[\"*\"],   # or specify specific headers\n)\n\n@app.get(\"/\")\nasync def main():\n    return {\"message\": \"Hello World\"}\n```\n\nThe browser will first send an `OPTIONS` pre\u2011flight request; the middleware responds with the appropriate `Access\u2011Control\u2011Allow-*` headers, permitting the frontend to make subsequent requests. Remember that if `allow_credentials` is `True`, you cannot use `\"*\"` for `allow_origins`, `allow_methods`, or `allow_headers`; they must be explicitly listed.\n\nThis setup enables CORS for a frontend running on a different origin.",
+      "cited_sources": [
+        {
+          "chunk_id": "0.168.4:tutorial/cors.md#cors-cross-origin-resource-sharing-cors-cross-origin-resource-sharing-steps-steps:0",
+          "heading_path": "CORS (Cross-Origin Resource Sharing) { #cors-cross-origin-resource-sharing } > Steps { #steps }",
+          "text": "CORS (Cross-Origin Resource Sharing) { #cors-cross-origin-resource-sharing } > Steps { #steps }\n\nSo, let's say you have a frontend running in your browser at `http://localhost:8080`, and its JavaScript is trying to communicate with a backend running at `http://localhost` (because we don't specify a port, the browser will assume the default port `80`).\n\nThen, the browser will send an HTTP `OPTIONS` request to the `:80`-backend, and if the backend sends the appropriate headers authorizing the communication from this different origin (`http://localhost:8080`) then the `:8080`-browser will let the JavaScript in the frontend send its request to the `:80`-backend.\n\nTo achieve this, the `:80`-backend must have a list of \"allowed origins\".\n\nIn this case, the list would have to include `http://localhost:8080` for the `:8080`-frontend to work correctly."
+        },
+        {
+          "chunk_id": "0.168.4:tutorial/cors.md#cors-cross-origin-resource-sharing-cors-cross-origin-resource-sharing-use-corsmiddleware-use-corsmiddleware:0",
+          "heading_path": "CORS (Cross-Origin Resource Sharing) { #cors-cross-origin-resource-sharing } > Use `CORSMiddleware` { #use-corsmiddleware }",
+          "text": "CORS (Cross-Origin Resource Sharing) { #cors-cross-origin-resource-sharing } > Use `CORSMiddleware` { #use-corsmiddleware }\n\nYou can configure it in your **FastAPI** application using the `CORSMiddleware`.\n\n* Import `CORSMiddleware`.\n* Create a list of allowed origins (as strings).\n* Add it as a \"middleware\" to your **FastAPI** application.\n\nYou can also specify whether your backend allows:\n\n* Credentials (Authorization headers, Cookies, etc).\n* Specific HTTP methods (`POST`, `PUT`) or all of them with the wildcard `\"*\"`.\n* Specific HTTP headers or all of them with the wildcard `\"*\"`.\n\n```python\nfrom fastapi import FastAPI\nfrom fastapi.middleware.cors import CORSMiddleware\n\napp = FastAPI()\n\norigins = [\n    \"http://localhost.tiangolo.com\",\n    \"https://localhost.tiangolo.com\",\n    \"http://localhost\",\n    \"http://localhost:8080\",\n]\n\napp.add_middleware(\n    CORSMiddleware,\n    allow_origins=origins,\n    allow_credentials=True,\n    allow_methods=[\"*\"],\n    allow_headers=[\"*\"],\n)\n\n@app.get("
+        }
+      ],
+      "judge_grounded": true,
+      "judge_unsupported_claims": [],
+      "human_grounded": true
+    },
+    {
+      "id": "q031",
+      "question": "How do I define a Pydantic request model and validate a nested list of submodels inside it?",
+      "version": "0.168.4",
+      "answer": "To validate a nested list of sub\u2011models in a FastAPI request, you first define a Pydantic model for the sub\u2011object, then reference that model inside a `list[...]` (or other collection) field of the outer request model. FastAPI will automatically parse, validate, and document the nested structure.\n\n```python\nfrom fastapi import FastAPI\nfrom pydantic import BaseModel, HttpUrl\n\napp = FastAPI()\n\n# Sub\u2011model\nclass Image(BaseModel):\n    url: HttpUrl   # validated as a URL\n    name: str\n\n# Outer request model containing a list of sub\u2011models\nclass Item(BaseModel):\n    name: str\n    description: str | None = None\n    price: float\n    tax: float | None = None\n    tags: set[str] = set()\n    images: list[Image] | None = None   # <-- nested list of Image\n\n@app.put(\"/items/{item_id}\")\nasync def update_item(item_id: int, item: Item):\n    return {\"item_id\": item_id, \"item\": item}\n```\n\nWhen a client sends a JSON body like:\n\n```json\n{\n  \"name\": \"Foo\",\n  \"description\": \"The pretender\",\n  \"price\": 42.0,\n  \"tax\": 3.2,\n  \"tags\": [\"rock\", \"metal\", \"bar\"],\n  \"images\": [\n    {\"url\": \"http://example.com/baz.jpg\", \"name\": \"The Foo live\"},\n    {\"url\": \"http://example.com/dave.jpg\", \"name\": \"The Baz\"}\n  ]\n}\n```\n\nFastAPI will:\n1. Parse the JSON into the `Item` model.\n2. Validate each element of the `images` list against the `Image` model (including URL validation).\n3. Return the validated data or raise a 422 error if validation fails.\n\nThis pattern works for any depth of nesting: simply nest models inside lists, sets, or other models as needed.",
+      "cited_sources": [
+        {
+          "chunk_id": "0.168.4:tutorial/body-nested-models.md#body-nested-models-body-nested-models-attributes-with-lists-of-submodels-attributes-with-lists-of-submodels:0",
+          "heading_path": "Body - Nested Models { #body-nested-models } > Attributes with lists of submodels { #attributes-with-lists-of-submodels }",
+          "text": "Body - Nested Models { #body-nested-models } > Attributes with lists of submodels { #attributes-with-lists-of-submodels }\n\nYou can also use Pydantic models as subtypes of `list`, `set`, etc.:\n\n```python\nfrom fastapi import FastAPI\nfrom pydantic import BaseModel, HttpUrl\n\napp = FastAPI()\n\nclass Image(BaseModel):\n    url: HttpUrl\n    name: str\n\nclass Item(BaseModel):\n    name: str\n    description: str | None = None\n    price: float\n    tax: float | None = None\n    tags: set[str] = set()\n    images: list[Image] | None = None\n\n@app.put(\"/items/{item_id}\")\nasync def update_item(item_id: int, item: Item):\n    results = {\"item_id\": item_id, \"item\": item}\n    return results\n```\n\nThis will expect (convert, validate, document, etc.) a JSON body like:\n\n```JSON hl_lines=\"11\"\n{\n    \"name\": \"Foo\",\n    \"description\": \"The pretender\",\n    \"price\": 42.0,\n    \"tax\": 3.2,\n    \"tags\": [\n        \"rock\",\n        \"metal\",\n        \"bar\"\n    ],\n    \"images\": [\n        {\n            \"url\": \"http://example.com/b"
+        },
+        {
+          "chunk_id": "0.168.4:tutorial/body-nested-models.md#body-nested-models-body-nested-models-bodies-of-pure-lists-bodies-of-pure-lists:0",
+          "heading_path": "Body - Nested Models { #body-nested-models } > Bodies of pure lists { #bodies-of-pure-lists }",
+          "text": "Body - Nested Models { #body-nested-models } > Bodies of pure lists { #bodies-of-pure-lists }\n\nIf the top level value of the JSON body you expect is a JSON `array` (a Python `list`), you can declare the type in the parameter of the function, the same as in Pydantic models:\n\n```Python\nimages: list[Image]\n```\n\nas in:\n\n```python\nfrom fastapi import FastAPI\nfrom pydantic import BaseModel, HttpUrl\n\napp = FastAPI()\n\nclass Image(BaseModel):\n    url: HttpUrl\n    name: str\n\n@app.post(\"/images/multiple/\")\nasync def create_multiple_images(images: list[Image]):\n    return images\n```"
+        }
+      ],
+      "judge_grounded": false,
+      "judge_unsupported_claims": [
+        "FastAPI will raise a 422 error if validation fails (the sources do not mention the specific 422 response code).",
+        "This pattern works for any depth of nesting (the sources do not explicitly state that nesting can be arbitrarily deep)."
+      ],
+      "human_grounded": false
+    },
+    {
+      "id": "q033",
+      "question": "How do I apply a shared dependency globally to the app and also run cleanup logic with `yield`?",
+      "version": "0.168.4",
+      "answer": "To share a dependency across the whole application and still have FastAPI run its cleanup code, you need to:\n\n1. **Define a dependency that uses `yield`** (or a context\u2011manager decorated function). The code after the `yield` will be executed when the dependency\u2019s scope ends.\n\n2. **Give the dependency a `lifespan` scope** so that it is created once at startup and closed once at shutdown.\n\n3. **Register the dependency globally** by passing it to the `dependencies` argument of the `FastAPI` constructor (or by adding it to `app.dependencies`).\n\nExample:\n```python\nfrom contextlib import asynccontextmanager\nfrom fastapi import Depends, FastAPI\nfrom httpx import AsyncClient\n\n@asynccontextmanager\nasync def shared_client():\n    async with AsyncClient(base_url=\"https://api.example.com\") as client:\n        yield client          # value injected into routes\n        # cleanup happens automatically when the context exits\n\n# Register the dependency globally with a lifespan scope\napp = FastAPI(\n    dependencies=[Depends(shared_client, scope=\"lifespan\")]\n)\n\n@app.get(\"/data\")\nasync def get_data(client: AsyncClient):\n    response = await client.get(\"/data\")\n    return response.json()\n```\n\nIn this setup:\n* `shared_client` is instantiated once when the application starts.\n* The yielded `AsyncClient` is available to every request.\n* When the application shuts down, FastAPI exits the context manager, running the cleanup code (closing the client).\n\nThis pattern works for any resource that needs to be opened once and closed once, such as database connection pools, HTTP clients, or other shared services.",
+      "cited_sources": [
+        {
+          "chunk_id": "0.168.4:tutorial/dependencies/dependencies-with-yield.md#dependencies-with-yield-dependencies-with-yield-context-managers-context-managers-use-a-decorated-function-as-a-dependency-use-a-decorated-function-as-a-dependency:0",
+          "heading_path": "Dependencies with yield { #dependencies-with-yield } > Context Managers { #context-managers } > Use a decorated function as a dependency { #use-a-decorated-function-as-a-dependency }",
+          "text": "Dependencies with yield { #dependencies-with-yield } > Context Managers { #context-managers } > Use a decorated function as a dependency { #use-a-decorated-function-as-a-dependency }\n\nIf you have a dependency that uses `yield` and is decorated with `@contextlib.contextmanager` or `@contextlib.asynccontextmanager`, you can pass the function itself to `Depends()`. FastAPI enters the context manager, injects the value the function yields, and runs cleanup when the dependency's scope ends.\n\nFor example, you can share an HTTP client across requests with a lifespan dependency.\n\n```python\nfrom contextlib import asynccontextmanager\nfrom typing import Annotated\n\nfrom fastapi import Depends, FastAPI\nfrom httpx2 import AsyncClient\n\napp = FastAPI()\n\n@asynccontextmanager\nasync def github_client():\n    async with AsyncClient(base_url=\"https://api.github.com\") as client:\n        yield client\n\nGitHubClient = Annotated[AsyncClient, Depends(github_client, scope=\"lifespan\")]\n\n@app.get(\"/release\")\nasync d"
+        },
+        {
+          "chunk_id": "0.168.4:tutorial/dependencies/dependencies-with-yield.md#dependencies-with-yield-dependencies-with-yield-early-exit-and-scope-early-exit-and-scope:0",
+          "heading_path": "Dependencies with yield { #dependencies-with-yield } > Early exit and `scope` { #early-exit-and-scope }",
+          "text": "Dependencies with yield { #dependencies-with-yield } > Early exit and `scope` { #early-exit-and-scope }\n\nNormally the exit code of dependencies with `yield` is executed **after the response** is sent to the client.\n\nBut if you know that you won't need to use the dependency after returning from the *path operation function*, you can use `Depends(scope=\"function\")` to tell FastAPI that it should close the dependency after the *path operation function* returns, but **before** the **response is sent**.\n\n```python\nfrom typing import Annotated\n\nfrom fastapi import Depends, FastAPI\n\napp = FastAPI()\n\ndef get_username():\n    try:\n        yield \"Rick\"\n    finally:\n        print(\"Cleanup up before response is sent\")\n\n@app.get(\"/users/me\")\ndef get_user_me(username: Annotated[str, Depends(get_username, scope=\"function\")]):\n    return username\n```\n\n`Depends()` receives a `scope` parameter that can be:\n\n* `\"function\"`: start the dependency before the *path operation function* that handles the request"
+        }
+      ],
+      "judge_grounded": false,
+      "judge_unsupported_claims": [
+        "Register the dependency globally by passing it to the FastAPI constructor's dependencies argument (or by adding it to app.dependencies) is not mentioned in the provided sources."
+      ],
+      "human_grounded": false
+    },
+    {
+      "id": "q034",
+      "question": "How do I convert an object with `jsonable_encoder` and return a partial update with `PATCH`?",
+      "version": "0.168.4",
+      "answer": "To perform a partial update with `PATCH` and convert the resulting object to a JSON\u2011serialisable form, follow these steps:\n\n1. **Retrieve the existing data** from your store.\n2. **Create a Pydantic model instance** from that data.\n3. **Dump the incoming request model** with `exclude_unset=True` so you only get the fields the client supplied.\n4. **Create a copy of the stored model** and apply the updates using `model_copy(update=update_data)`.\n5. **Encode the updated model** with `jsonable_encoder` (or `model_dump()` if you prefer) so that types such as `datetime` become JSON\u2011friendly strings.\n6. **Persist the encoded data** back to your store and return the updated model.\n\nExample:\n```python\n@app.patch(\"/items/{item_id}\")\nasync def update_item(item_id: str, item: Item) -> Item:\n    stored_item_data = items[item_id]\n    stored_item_model = Item(**stored_item_data)\n    update_data = item.model_dump(exclude_unset=True)\n    updated_item = stored_item_model.model_copy(update=update_data)\n    items[item_id] = jsonable_encoder(updated_item)  # convert to JSON\u2011serialisable dict\n    return updated_item\n```\n\nThis pattern uses `jsonable_encoder` to convert the updated Pydantic model into a format that can be stored in a JSON\u2011based database, while the `PATCH` request only updates the fields that were explicitly sent by the client.",
+      "cited_sources": [
+        {
+          "chunk_id": "0.168.4:tutorial/body-updates.md#body-updates-body-updates-partial-updates-with-patch-partial-updates-with-patch-partial-updates-recap-partial-updates-recap:0",
+          "heading_path": "Body - Updates { #body-updates } > Partial updates with `PATCH` { #partial-updates-with-patch } > Partial updates recap { #partial-updates-recap }",
+          "text": "Body - Updates { #body-updates } > Partial updates with `PATCH` { #partial-updates-with-patch } > Partial updates recap { #partial-updates-recap }\n\nIn summary, to apply partial updates you would:\n\n* (Optionally) use `PATCH` instead of `PUT`.\n* Retrieve the stored data.\n* Put that data in a Pydantic model.\n* Generate a `dict` without default values from the input model (using `exclude_unset`).\n    * This way you can update only the values actually set by the user, instead of overriding values already stored with default values in your model.\n* Create a copy of the stored model, updating its attributes with the received partial updates (using the `update` parameter).\n* Convert the copied model to something that can be stored in your DB (for example, using the `jsonable_encoder`).\n    * This is comparable to using the model's `.model_dump()` method again, but it makes sure (and converts) the values to data types that can be converted to JSON, for example, `datetime` to `str`.\n* Save the d"
+        },
+        {
+          "chunk_id": "0.168.4:tutorial/body-updates.md#body-updates-body-updates-partial-updates-with-patch-partial-updates-with-patch-using-pydantic-s-update-parameter-using-pydantics-update-parameter:0",
+          "heading_path": "Body - Updates { #body-updates } > Partial updates with `PATCH` { #partial-updates-with-patch } > Using Pydantic's `update` parameter { #using-pydantics-update-parameter }",
+          "text": "Body - Updates { #body-updates } > Partial updates with `PATCH` { #partial-updates-with-patch } > Using Pydantic's `update` parameter { #using-pydantics-update-parameter }\n\nNow, you can create a copy of the existing model using `.model_copy()`, and pass the `update` parameter with a `dict` containing the data to update.\n\nLike `stored_item_model.model_copy(update=update_data)`:\n\n```python\nfrom fastapi import FastAPI\nfrom fastapi.encoders import jsonable_encoder\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\nclass Item(BaseModel):\n    name: str | None = None\n    description: str | None = None\n    price: float | None = None\n    tax: float = 10.5\n    tags: list[str] = []\n\nitems = {\n    \"foo\": {\"name\": \"Foo\", \"price\": 50.2},\n    \"bar\": {\"name\": \"Bar\", \"description\": \"The bartenders\", \"price\": 62, \"tax\": 20.2},\n    \"baz\": {\"name\": \"Baz\", \"description\": None, \"price\": 50.2, \"tax\": 10.5, \"tags\": []},\n}\n\n@app.get(\"/items/{item_id}\", response_model=Item)\nasync def read_item(item_id: str):\n    "
+        }
+      ],
+      "judge_grounded": true,
+      "judge_unsupported_claims": [],
+      "human_grounded": true
+    },
+    {
+      "id": "q036",
+      "question": "How do I disable underscore conversion in `Header` using `convert_underscores=False`?",
+      "version": "0.168.4",
+      "answer": "To disable the automatic conversion of underscore characters to hyphens in FastAPI header parameters, set the `convert_underscores` flag to `False` on the `Header` dependency. You can do this directly on a single header or on a Pydantic model that represents multiple headers. For example:\n\n```python\nfrom typing import Annotated\nfrom fastapi import FastAPI, Header\n\napp = FastAPI()\n\n# Single header\n@app.get(\"/items/\")\nasync def read_items(\n    strange_header: Annotated[str | None, Header(convert_underscores=False)] = None,\n):\n    return {\"strange_header\": strange_header}\n\n# Header model\nclass CommonHeaders(BaseModel):\n    host: str\n    save_data: bool\n    if_modified_since: str | None = None\n    traceparent: str | None = None\n    x_tag: list[str] = []\n\n@app.get(\"/items/\")\nasync def read_items(\n    headers: Annotated[CommonHeaders, Header(convert_underscores=False)],\n):\n    return headers\n```\n\nSetting `convert_underscores=False` tells FastAPI to keep the header names exactly as defined in the code (e.g., `save_data` stays `save_data` instead of becoming `save-data`). Note that some HTTP proxies and servers may reject headers containing underscores, so use this option with caution.",
+      "cited_sources": [
+        {
+          "chunk_id": "0.168.4:tutorial/header-param-models.md#header-parameter-models-header-parameter-models-disable-convert-underscores-disable-convert-underscores:0",
+          "heading_path": "Header Parameter Models { #header-parameter-models } > Disable Convert Underscores { #disable-convert-underscores }",
+          "text": "Header Parameter Models { #header-parameter-models } > Disable Convert Underscores { #disable-convert-underscores }\n\nThe same way as with regular header parameters, when you have underscore characters in the parameter names, they are **automatically converted to hyphens**.\n\nFor example, if you have a header parameter `save_data` in the code, the expected HTTP header will be `save-data`, and it will show up like that in the docs.\n\nIf for some reason you need to disable this automatic conversion, you can do it as well for Pydantic models for header parameters.\n\n```python\nfrom typing import Annotated\n\nfrom fastapi import FastAPI, Header\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\nclass CommonHeaders(BaseModel):\n    host: str\n    save_data: bool\n    if_modified_since: str | None = None\n    traceparent: str | None = None\n    x_tag: list[str] = []\n\n@app.get(\"/items/\")\nasync def read_items(\n    headers: Annotated[CommonHeaders, Header(convert_underscores=False)],\n):\n    return headers\n``"
+        },
+        {
+          "chunk_id": "0.168.4:tutorial/header-params.md#header-parameters-header-parameters-automatic-conversion-automatic-conversion:0",
+          "heading_path": "Header Parameters { #header-parameters } > Automatic conversion { #automatic-conversion }",
+          "text": "Header Parameters { #header-parameters } > Automatic conversion { #automatic-conversion }\n\n`Header` has a little extra functionality on top of what `Path`, `Query` and `Cookie` provide.\n\nMost of the standard headers are separated by a \"hyphen\" character, also known as the \"minus symbol\" (`-`).\n\nBut a variable like `user-agent` is invalid in Python.\n\nSo, by default, `Header` will convert the parameter names characters from underscore (`_`) to hyphen (`-`) to extract and document the headers.\n\nAlso, HTTP headers are case-insensitive, so, you can declare them with standard Python style (also known as \"snake_case\").\n\nSo, you can use `user_agent` as you normally would in Python code, instead of needing to capitalize the first letters as `User_Agent` or something similar.\n\nIf for some reason you need to disable automatic conversion of underscores to hyphens, set the parameter `convert_underscores` of `Header` to `False`:\n\n```python\nfrom typing import Annotated\n\nfrom fastapi import FastAPI, H"
+        },
+        {
+          "chunk_id": "0.168.4:release-notes.md#release-notes-0-152-0-2026-10-20:0",
+          "heading_path": "Release Notes > 0.152.0 (2026-10-20)",
+          "text": "Release Notes > 0.152.0 (2026-10-20)\n\nValidation errors for header parameter models now report the HTTP header name, such as `int-val`, instead of the Python field name, `int_val`. Explicit aliases, `Header(convert_underscores=False)`, and Pydantic models with `loc_by_alias=False` keep their existing behavior."
+        }
+      ],
+      "judge_grounded": true,
+      "judge_unsupported_claims": [],
+      "human_grounded": true
+    },
+    {
+      "id": "q037",
+      "question": "What does `RequestValidationError` let you override in FastAPI error handling?",
+      "version": "0.168.4",
+      "answer": "`RequestValidationError` lets you override FastAPI\u2019s default exception handler for request\u2011validation errors. By decorating a function with `@app.exception_handler(RequestValidationError)` you can customize how validation errors are reported (e.g., change the response format, log the error, or include the original request body).",
+      "cited_sources": [
+        {
+          "chunk_id": "0.168.4:tutorial/handling-errors.md#handling-errors-handling-errors-override-the-default-exception-handlers-override-the-default-exception-handlers-override-request-validation-exceptions-override-request-validation-exceptions:0",
+          "heading_path": "Handling Errors { #handling-errors } > Override the default exception handlers { #override-the-default-exception-handlers } > Override request validation exceptions { #override-request-validation-exceptions }",
+          "text": "Handling Errors { #handling-errors } > Override the default exception handlers { #override-the-default-exception-handlers } > Override request validation exceptions { #override-request-validation-exceptions }\n\nWhen a request contains invalid data, **FastAPI** internally raises a `RequestValidationError`.\n\nAnd it also includes a default exception handler for it.\n\nTo override it, import the `RequestValidationError` and use it with `@app.exception_handler(RequestValidationError)` to decorate the exception handler.\n\nThe exception handler will receive a `Request` and the exception.\n\n```python\nfrom fastapi import FastAPI, HTTPException\nfrom fastapi.exceptions import RequestValidationError\nfrom fastapi.responses import PlainTextResponse\nfrom starlette.exceptions import HTTPException as StarletteHTTPException\n\napp = FastAPI()\n\n@app.exception_handler(StarletteHTTPException)\nasync def http_exception_handler(request, exc):\n    return PlainTextResponse(str(exc.detail), status_code=exc.status_code)"
+        },
+        {
+          "chunk_id": "0.168.4:tutorial/handling-errors.md#handling-errors-handling-errors-override-the-default-exception-handlers-override-the-default-exception-handlers-use-the-requestvalidationerror-body-use-the-requestvalidationerror-body:0",
+          "heading_path": "Handling Errors { #handling-errors } > Override the default exception handlers { #override-the-default-exception-handlers } > Use the `RequestValidationError` body { #use-the-requestvalidationerror-body }",
+          "text": "Handling Errors { #handling-errors } > Override the default exception handlers { #override-the-default-exception-handlers } > Use the `RequestValidationError` body { #use-the-requestvalidationerror-body }\n\nThe `RequestValidationError` contains the `body` it received with invalid data.\n\nYou could use it while developing your app to log the body and debug it, return it to the user, etc.\n\n```python\nfrom fastapi import FastAPI, Request\nfrom fastapi.encoders import jsonable_encoder\nfrom fastapi.exceptions import RequestValidationError\nfrom fastapi.responses import JSONResponse\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\n@app.exception_handler(RequestValidationError)\nasync def validation_exception_handler(request: Request, exc: RequestValidationError):\n    return JSONResponse(\n        status_code=422,\n        content=jsonable_encoder({\"detail\": exc.errors(), \"body\": exc.body}),\n    )\n\nclass Item(BaseModel):\n    title: str\n    size: int\n\n@app.post(\"/items/\")\nasync def create_item(item: I"
+        }
+      ],
+      "judge_grounded": true,
+      "judge_unsupported_claims": [],
+      "human_grounded": true
+    },
+    {
+      "id": "q038",
+      "question": "How do I declare a query parameter with a hyphenated name like `item-query` using `alias=`?",
+      "version": "0.168.4",
+      "answer": "Use an `Annotated` type with `Query` and set the `alias` to the hyphenated name. For example:\n\n```python\nfrom typing import Annotated\nfrom fastapi import FastAPI, Query\n\napp = FastAPI()\n\n@app.get(\"/items/\")\nasync def read_items(\n    q: Annotated[str | None, Query(alias=\"item-query\")]\n    = None,\n):\n    return {\"q\": q}\n```\n\nWhen you call `http://127.0.0.1:8000/items/?item-query=foobar`, FastAPI will bind the value to the `q` parameter.",
+      "cited_sources": [
+        {
+          "chunk_id": "0.168.4:tutorial/query-params-str-validations.md#query-parameters-and-string-validations-query-parameters-and-string-validations-alias-parameters-alias-parameters:0",
+          "heading_path": "Query Parameters and String Validations { #query-parameters-and-string-validations } > Alias parameters { #alias-parameters }",
+          "text": "Query Parameters and String Validations { #query-parameters-and-string-validations } > Alias parameters { #alias-parameters }\n\nImagine that you want the parameter to be `item-query`.\n\nLike in:\n\n```\nhttp://127.0.0.1:8000/items/?item-query=foobaritems\n```\n\nBut `item-query` is not a valid Python variable name.\n\nThe closest would be `item_query`.\n\nBut you still need it to be exactly `item-query`...\n\nThen you can declare an `alias`, and that alias is what will be used to find the parameter value:\n\n```python\nfrom typing import Annotated\n\nfrom fastapi import FastAPI, Query\n\napp = FastAPI()\n\n@app.get(\"/items/\")\nasync def read_items(q: Annotated[str | None, Query(alias=\"item-query\")] = None):\n    results = {\"items\": [{\"item_id\": \"Foo\"}, {\"item_id\": \"Bar\"}]}\n    if q:\n        results.update({\"q\": q})\n    return results\n```"
+        }
+      ],
+      "judge_grounded": true,
+      "judge_unsupported_claims": [],
+      "human_grounded": true
+    },
+    {
+      "id": "q039",
+      "question": "How do I document endpoint groups using the `openapi_tags` parameter?",
+      "version": "0.168.4",
+      "answer": "To document groups of endpoints with OpenAPI tags in FastAPI, follow these steps:\n\n1. **Create a list of tag metadata dictionaries**. Each dictionary should contain at least a `name` (required) and can optionally include a `description` and `externalDocs` (source\u00a01,\u00a04).\n\n   ```python\n   tags_metadata = [\n       {\n           \"name\": \"users\",\n           \"description\": \"Operations with users. The **login** logic is also here.\",\n       },\n       {\n           \"name\": \"items\",\n           \"description\": \"Manage items. So _fancy_ they have their own docs.\",\n           \"externalDocs\": {\n               \"description\": \"Items external docs\",\n               \"url\": \"https://fastapi.tiangolo.com/\",\n           },\n       },\n   ]\n   ```\n\n2. **Pass this list to the FastAPI constructor via the `openapi_tags` parameter**. This registers the tags with the OpenAPI schema (source\u00a04).\n\n   ```python\n   app = FastAPI(openapi_tags=tags_metadata)\n   ```\n\n3. **Assign tags to your path operations** using the `tags` argument on each route or router. The tags you assign must match the names defined in the metadata list (source\u00a05).\n\n   ```python\n   @app.get(\"/users/\", tags=[\"users\"])\n   async def get_users():\n       return [{\"name\": \"Harry\"}, {\"name\": \"Ron\"}]\n\n   @app.get(\"/items/\", tags=[\"items\"])\n   async def get_items():\n       return [{\"name\": \"wand\"}, {\"name\": \"flying broom\"}]\n   ```\n\n4. **Result**: In the automatically generated API docs (Swagger UI, ReDoc, etc.), the endpoints will be grouped under the tags \u201cusers\u201d and \u201citems\u201d, each with the provided description and optional external documentation link.\n\nThis approach lets you organize and document endpoint groups cleanly using the `openapi_tags` parameter.",
+      "cited_sources": [
+        {
+          "chunk_id": "0.168.4:tutorial/metadata.md#metadata-and-docs-urls-metadata-and-docs-urls-metadata-for-tags-metadata-for-tags:0",
+          "heading_path": "Metadata and Docs URLs { #metadata-and-docs-urls } > Metadata for tags { #metadata-for-tags }",
+          "text": "Metadata and Docs URLs { #metadata-and-docs-urls } > Metadata for tags { #metadata-for-tags }\n\nYou can also add additional metadata for the different tags used to group your path operations with the parameter `openapi_tags`.\n\nIt takes a list containing one dictionary for each tag.\n\nEach dictionary can contain:\n\n* `name` (**required**): a `str` with the same tag name you use in the `tags` parameter in your *path operations* and `APIRouter`s.\n* `description`: a `str` with a short description for the tag. It can have Markdown and will be shown in the docs UI.\n* `externalDocs`: a `dict` describing external documentation with:\n    * `description`: a `str` with a short description for the external docs.\n    * `url` (**required**): a `str` with the URL for the external documentation."
+        },
+        {
+          "chunk_id": "0.168.4:tutorial/metadata.md#metadata-and-docs-urls-metadata-and-docs-urls-metadata-for-tags-metadata-for-tags-create-metadata-for-tags-create-metadata-for-tags:0",
+          "heading_path": "Metadata and Docs URLs { #metadata-and-docs-urls } > Metadata for tags { #metadata-for-tags } > Create metadata for tags { #create-metadata-for-tags }",
+          "text": "Metadata and Docs URLs { #metadata-and-docs-urls } > Metadata for tags { #metadata-for-tags } > Create metadata for tags { #create-metadata-for-tags }\n\nLet's try that in an example with tags for `users` and `items`.\n\nCreate metadata for your tags and pass it to the `openapi_tags` parameter:\n\n```python\nfrom fastapi import FastAPI\n\ntags_metadata = [\n    {\n        \"name\": \"users\",\n        \"description\": \"Operations with users. The **login** logic is also here.\",\n    },\n    {\n        \"name\": \"items\",\n        \"description\": \"Manage items. So _fancy_ they have their own docs.\",\n        \"externalDocs\": {\n            \"description\": \"Items external docs\",\n            \"url\": \"https://fastapi.tiangolo.com/\",\n        },\n    },\n]\n\napp = FastAPI(openapi_tags=tags_metadata)\n\n@app.get(\"/users/\", tags=[\"users\"])\nasync def get_users():\n    return [{\"name\": \"Harry\"}, {\"name\": \"Ron\"}]\n\n@app.get(\"/items/\", tags=[\"items\"])\nasync def get_items():\n    return [{\"name\": \"wand\"}, {\"name\": \"flying broom\"}]\n```\n\nN"
+        },
+        {
+          "chunk_id": "0.168.4:tutorial/metadata.md#metadata-and-docs-urls-metadata-and-docs-urls-metadata-for-tags-metadata-for-tags-use-your-tags-use-your-tags:0",
+          "heading_path": "Metadata and Docs URLs { #metadata-and-docs-urls } > Metadata for tags { #metadata-for-tags } > Use your tags { #use-your-tags }",
+          "text": "Metadata and Docs URLs { #metadata-and-docs-urls } > Metadata for tags { #metadata-for-tags } > Use your tags { #use-your-tags }\n\nUse the `tags` parameter with your *path operations* (and `APIRouter`s) to assign them to different tags:\n\n```python\nfrom fastapi import FastAPI\n\ntags_metadata = [\n    {\n        \"name\": \"users\",\n        \"description\": \"Operations with users. The **login** logic is also here.\",\n    },\n    {\n        \"name\": \"items\",\n        \"description\": \"Manage items. So _fancy_ they have their own docs.\",\n        \"externalDocs\": {\n            \"description\": \"Items external docs\",\n            \"url\": \"https://fastapi.tiangolo.com/\",\n        },\n    },\n]\n\napp = FastAPI(openapi_tags=tags_metadata)\n\n@app.get(\"/users/\", tags=[\"users\"])\nasync def get_users():\n    return [{\"name\": \"Harry\"}, {\"name\": \"Ron\"}]\n\n@app.get(\"/items/\", tags=[\"items\"])\nasync def get_items():\n    return [{\"name\": \"wand\"}, {\"name\": \"flying broom\"}]\n```\n\n/// note\n\nRead more about tags in [Path Operation Configu"
+        }
+      ],
+      "judge_grounded": true,
+      "judge_unsupported_claims": [],
+      "human_grounded": true
+    },
+    {
+      "id": "q041",
+      "question": "In FastAPI 0.99.1, how do I declare example request data on a Pydantic model using `schema_extra`?",
+      "version": "0.99.1",
+      "answer": "In FastAPI\u202f0.99.1 you can add example request data to a Pydantic model by defining a `Config` inner class and setting its `schema_extra` attribute to a dictionary that contains an `examples` key. The value of `examples` should be a list of example objects that match the model\u2019s schema. For example:\n\n```python\nfrom fastapi import FastAPI\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\nclass Item(BaseModel):\n    name: str\n    description: str | None = None\n    price: float\n    tax: float | None = None\n\n    class Config:\n        schema_extra = {\n            \"examples\": [\n                {\n                    \"name\": \"Foo\",\n                    \"description\": \"A very nice Item\",\n                    \"price\": 35.4,\n                    \"tax\": 3.2,\n                }\n            ]\n        }\n\n@app.put(\"/items/{item_id}\")\nasync def update_item(item_id: int, item: Item):\n    return {\"item_id\": item_id, \"item\": item}\n```\n\nWhen the app runs, this example will appear in the OpenAPI schema and in the docs UI under the request body for the `Item` model.",
+      "cited_sources": [
+        {
+          "chunk_id": "0.99.1:tutorial/schema-extra-example.md#declare-request-example-data-pydantic-schema-extra:0",
+          "heading_path": "Declare Request Example Data > Pydantic `schema_extra`",
+          "text": "Declare Request Example Data > Pydantic `schema_extra`\n\nYou can declare `examples` for a Pydantic model using `Config` and `schema_extra`, as described in <a href=\"https://pydantic-docs.helpmanual.io/usage/schema/#schema-customization\" class=\"external-link\" target=\"_blank\">Pydantic's docs: Schema customization</a>:\n\n=== \"Python 3.10+\"\n\n    ```Python hl_lines=\"13-23\"\n    \n```python\nfrom fastapi import FastAPI\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\nclass Item(BaseModel):\n    name: str\n    description: str | None = None\n    price: float\n    tax: float | None = None\n\n    class Config:\n        schema_extra = {\n            \"examples\": [\n                {\n                    \"name\": \"Foo\",\n                    \"description\": \"A very nice Item\",\n                    \"price\": 35.4,\n                    \"tax\": 3.2,\n                }\n            ]\n        }\n\n@app.put(\"/items/{item_id}\")\nasync def update_item(item_id: int, item: Item):\n    results = {\"item_id\": item_id, \"item\": item}\n    re"
+        }
+      ],
+      "judge_grounded": false,
+      "judge_unsupported_claims": [
+        "When the app runs, this example will appear in the OpenAPI schema and in the docs UI under the request body for the `Item` model."
+      ],
+      "human_grounded": false
+    },
+    {
+      "id": "q042",
+      "question": "In FastAPI 0.168.4, how do I add extra JSON Schema example data to a Pydantic model?",
+      "version": "0.168.4",
+      "answer": "In FastAPI\u202f0.168.4 you can add example data to a Pydantic model by putting an `examples` list inside the model\u2019s `model_config` under the key `\"json_schema_extra\"`. The examples will be merged into the generated JSON Schema and shown in the docs.\n\n```python\nfrom fastapi import FastAPI\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\nclass Item(BaseModel):\n    name: str\n    description: str | None = None\n    price: float\n    tax: float | None = None\n\n    model_config = {\n        \"json_schema_extra\": {\n            \"examples\": [\n                {\n                    \"name\": \"Foo\",\n                    \"description\": \"A very nice Item\",\n                    \"price\": 35.4,\n                    \"tax\": 3.2,\n                }\n            ]\n        }\n    }\n\n@app.put(\"/items/{item_id}\")\nasync def update_item(item_id: int, item: Item):\n    return {\"item_id\": item_id, \"item\": item}\n```\n\nAlternatively, you can declare examples per field using `Field(examples=[\u2026])`.",
+      "cited_sources": [
+        {
+          "chunk_id": "0.168.4:tutorial/schema-extra-example.md#declare-request-example-data-declare-request-example-data-extra-json-schema-data-in-pydantic-models-extra-json-schema-data-in-pydantic-models:0",
+          "heading_path": "Declare Request Example Data { #declare-request-example-data } > Extra JSON Schema data in Pydantic models { #extra-json-schema-data-in-pydantic-models }",
+          "text": "Declare Request Example Data { #declare-request-example-data } > Extra JSON Schema data in Pydantic models { #extra-json-schema-data-in-pydantic-models }\n\nYou can declare `examples` for a Pydantic model that will be added to the generated JSON Schema.\n\n```python\nfrom fastapi import FastAPI\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\nclass Item(BaseModel):\n    name: str\n    description: str | None = None\n    price: float\n    tax: float | None = None\n\n    model_config = {\n        \"json_schema_extra\": {\n            \"examples\": [\n                {\n                    \"name\": \"Foo\",\n                    \"description\": \"A very nice Item\",\n                    \"price\": 35.4,\n                    \"tax\": 3.2,\n                }\n            ]\n        }\n    }\n\n@app.put(\"/items/{item_id}\")\nasync def update_item(item_id: int, item: Item):\n    results = {\"item_id\": item_id, \"item\": item}\n    return results\n```\n\nThat extra info will be added as-is to the output **JSON Schema** for that model, and it"
+        },
+        {
+          "chunk_id": "0.168.4:tutorial/schema-extra-example.md#declare-request-example-data-declare-request-example-data-field-additional-arguments-field-additional-arguments:0",
+          "heading_path": "Declare Request Example Data { #declare-request-example-data } > `Field` additional arguments { #field-additional-arguments }",
+          "text": "Declare Request Example Data { #declare-request-example-data } > `Field` additional arguments { #field-additional-arguments }\n\nWhen using `Field()` with Pydantic models, you can also declare additional `examples`:\n\n```python\nfrom fastapi import FastAPI\nfrom pydantic import BaseModel, Field\n\napp = FastAPI()\n\nclass Item(BaseModel):\n    name: str = Field(examples=[\"Foo\"])\n    description: str | None = Field(default=None, examples=[\"A very nice Item\"])\n    price: float = Field(examples=[35.4])\n    tax: float | None = Field(default=None, examples=[3.2])\n\n@app.put(\"/items/{item_id}\")\nasync def update_item(item_id: int, item: Item):\n    results = {\"item_id\": item_id, \"item\": item}\n    return results\n```"
+        }
+      ],
+      "judge_grounded": true,
+      "judge_unsupported_claims": [],
+      "human_grounded": true
+    }
+  ]
+}

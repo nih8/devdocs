@@ -1,0 +1,29 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# Cloned documentation & local indexes
+data/raw/
+data/chroma/
+data/bm25/
+data/cache/
+data/poisoned_chroma/
+
+# Logs
+logs/
+*.jsonl
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

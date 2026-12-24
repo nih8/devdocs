@@ -1,0 +1,604 @@
+[
+  {
+    "id": "q001",
+    "question": "How do I restrict a path parameter to a fixed set of string values?",
+    "version": "0.168.4",
+    "type": "single",
+    "expected_chunk_ids": [
+      "0.168.4:tutorial/path-params.md#path-parameters-path-parameters-predefined-values-predefined-values:0",
+      "0.168.4:tutorial/path-params.md#path-parameters-path-parameters-predefined-values-predefined-values-create-an-enum-class-create-an-enum-class:0"
+    ],
+    "reference_answer": "Define a subclass of StrEnum with the allowed values and use it as the type annotation for the path parameter.",
+    "answerable": true,
+    "held_out": false
+  },
+  {
+    "id": "q002",
+    "question": "How do I make a query parameter optional in a FastAPI endpoint?",
+    "version": "0.168.4",
+    "type": "single",
+    "expected_chunk_ids": [
+      "0.168.4:tutorial/query-params.md#query-parameters-query-parameters-optional-parameters-optional-parameters:0"
+    ],
+    "reference_answer": "Give the parameter a default value of None (for example `q: str | None = None`).",
+    "answerable": true,
+    "held_out": false
+  },
+  {
+    "id": "q003",
+    "question": "What happens when I declare a query parameter with type `bool`?",
+    "version": "0.168.4",
+    "type": "single",
+    "expected_chunk_ids": [
+      "0.168.4:tutorial/query-params.md#query-parameters-query-parameters-query-parameter-type-conversion-query-parameter-type-conversion:0"
+    ],
+    "reference_answer": "FastAPI automatically converts truthy/falsy string values like `1`, `true`, `on`, `yes` to Python `bool`.",
+    "answerable": true,
+    "held_out": false
+  },
+  {
+    "id": "q004",
+    "question": "How can an endpoint accept the same query parameter multiple times as a list?",
+    "version": "0.168.4",
+    "type": "single",
+    "expected_chunk_ids": [
+      "0.168.4:tutorial/query-params-str-validations.md#query-parameters-and-string-validations-query-parameters-and-string-validations-query-parameter-list-multiple-values-query-parameter-list-multiple-values:0"
+    ],
+    "reference_answer": "Declare it explicitly with `Query()` and type `list[str] | None = None` (or `Annotated[list[str] | None, Query()] = None`).",
+    "answerable": true,
+    "held_out": false
+  },
+  {
+    "id": "q005",
+    "question": "How do I validate that a numeric path parameter is greater than or equal to 1?",
+    "version": "0.168.4",
+    "type": "single",
+    "expected_chunk_ids": [
+      "0.168.4:tutorial/path-params-numeric-validations.md#path-parameters-and-numeric-validations-path-parameters-and-numeric-validations-number-validations-greater-than-or-equal-number-validations-greater-than-or-equal:0"
+    ],
+    "reference_answer": "Use `Path(ge=1)` with `Annotated` (for example `Annotated[int, Path(ge=1)]`).",
+    "answerable": true,
+    "held_out": false
+  },
+  {
+    "id": "q006",
+    "question": "How do I define a JSON request body schema in FastAPI?",
+    "version": "0.168.4",
+    "type": "single",
+    "expected_chunk_ids": [
+      "0.168.4:tutorial/body.md#request-body-request-body-import-pydantic-s-basemodel-import-pydantics-basemodel:0",
+      "0.168.4:tutorial/body.md#request-body-request-body-create-your-data-model-create-your-data-model:0"
+    ],
+    "reference_answer": "Import `BaseModel` from `pydantic`, create a subclass with typed attributes, and use it as a parameter type.",
+    "answerable": true,
+    "held_out": false
+  },
+  {
+    "id": "q007",
+    "question": "How do I wrap a single Pydantic body parameter inside a top-level JSON key named after the parameter?",
+    "version": "0.168.4",
+    "type": "single",
+    "expected_chunk_ids": [
+      "0.168.4:tutorial/body-multiple-params.md#body-multiple-parameters-body-multiple-parameters-embed-a-single-body-parameter-embed-a-single-body-parameter:0"
+    ],
+    "reference_answer": "Pass `embed=True` to `Body(embed=True)`.",
+    "answerable": true,
+    "held_out": false
+  },
+  {
+    "id": "q008",
+    "question": "How do I add validation constraints directly to attributes inside a Pydantic request model?",
+    "version": "0.168.4",
+    "type": "single",
+    "expected_chunk_ids": [
+      "0.168.4:tutorial/body-fields.md#body-fields-body-fields-import-field-import-field:0",
+      "0.168.4:tutorial/body-fields.md#body-fields-body-fields-declare-model-attributes-declare-model-attributes:0"
+    ],
+    "reference_answer": "Import `Field` from `pydantic` and assign `Field(...)` constraints to the model attributes.",
+    "answerable": true,
+    "held_out": false
+  },
+  {
+    "id": "q009",
+    "question": "Can a Pydantic model attribute be a list of another Pydantic model?",
+    "version": "0.168.4",
+    "type": "single",
+    "expected_chunk_ids": [
+      "0.168.4:tutorial/body-nested-models.md#body-nested-models-body-nested-models-attributes-with-lists-of-submodels-attributes-with-lists-of-submodels:0"
+    ],
+    "reference_answer": "Yes, you can declare a field with a subtype such as `list[Image] | None = None`.",
+    "answerable": true,
+    "held_out": false
+  },
+  {
+    "id": "q010",
+    "question": "How do I read a browser cookie value in an endpoint?",
+    "version": "0.168.4",
+    "type": "single",
+    "expected_chunk_ids": [
+      "0.168.4:tutorial/cookie-params.md#cookie-parameters-cookie-parameters-import-cookie-import-cookie:0"
+    ],
+    "reference_answer": "Import `Cookie` from `fastapi` and declare the parameter with `Annotated[str | None, Cookie()] = None`.",
+    "answerable": true,
+    "held_out": false
+  },
+  {
+    "id": "q011",
+    "question": "Why does FastAPI convert underscores to hyphens in header parameter names?",
+    "version": "0.168.4",
+    "type": "single",
+    "expected_chunk_ids": [
+      "0.168.4:tutorial/header-params.md#header-parameters-header-parameters-automatic-conversion-automatic-conversion:0"
+    ],
+    "reference_answer": "Most standard HTTP headers use hyphens, and underscores are invalid in Python identifiers, so `Header` converts underscores automatically unless disabled.",
+    "answerable": true,
+    "held_out": false
+  },
+  {
+    "id": "q012",
+    "question": "How do I return only the fields that were actually set instead of all default values in a response model?",
+    "version": "0.168.4",
+    "type": "single",
+    "expected_chunk_ids": [
+      "0.168.4:tutorial/response-model.md#response-model-return-type-response-model-return-type-response-model-encoding-parameters-response-model-encoding-parameters-use-the-response-model-exclude-unset-parameter-use-the-response-model-exclude-unset-parameter:0"
+    ],
+    "reference_answer": "Set `response_model_exclude_unset=True` on the path operation decorator.",
+    "answerable": true,
+    "held_out": false
+  },
+  {
+    "id": "q013",
+    "question": "How do I declare that an endpoint can return one of two different Pydantic models?",
+    "version": "0.168.4",
+    "type": "single",
+    "expected_chunk_ids": [
+      "0.168.4:tutorial/extra-models.md#extra-models-extra-models-union-or-anyof-union-or-anyof:0",
+      "0.168.4:tutorial/extra-models.md#extra-models-extra-models-union-or-anyof-union-or-anyof-union-in-python-3-10-union-in-python-3-10:0"
+    ],
+    "reference_answer": "Use a `Union` (or `ModelA | ModelB` in Python 3.10+) as `response_model` or return type annotation.",
+    "answerable": true,
+    "held_out": false
+  },
+  {
+    "id": "q014",
+    "question": "How do I make a POST endpoint return HTTP 201 Created?",
+    "version": "0.168.4",
+    "type": "single",
+    "expected_chunk_ids": [
+      "0.168.4:tutorial/response-status-code.md#response-status-code-response-status-code:0",
+      "0.168.4:tutorial/response-status-code.md#response-status-code-response-status-code-shortcut-to-remember-the-names-shortcut-to-remember-the-names:0"
+    ],
+    "reference_answer": "Pass `status_code=201` (or `status.HTTP_201_CREATED`) to the path operation decorator.",
+    "answerable": true,
+    "held_out": false
+  },
+  {
+    "id": "q015",
+    "question": "What extra package do I need to install before using `Form` parameters?",
+    "version": "0.168.4",
+    "type": "single",
+    "expected_chunk_ids": [
+      "0.168.4:tutorial/request-forms.md#form-data-form-data:0"
+    ],
+    "reference_answer": "Install `python-multipart`.",
+    "answerable": true,
+    "held_out": false
+  },
+  {
+    "id": "q016",
+    "question": "How do I handle uploaded files in a FastAPI route using `UploadFile`?",
+    "version": "0.168.4",
+    "type": "single",
+    "expected_chunk_ids": [
+      "0.168.4:tutorial/request-files.md#request-files-request-files-import-file-import-file:0"
+    ],
+    "reference_answer": "Import `UploadFile` from `fastapi` and declare a route parameter typed as `UploadFile`.",
+    "answerable": true,
+    "held_out": false
+  },
+  {
+    "id": "q017",
+    "question": "How do I attach custom HTTP response headers when raising an `HTTPException`?",
+    "version": "0.168.4",
+    "type": "single",
+    "expected_chunk_ids": [
+      "0.168.4:tutorial/handling-errors.md#handling-errors-handling-errors-add-custom-headers-add-custom-headers:0"
+    ],
+    "reference_answer": "Pass the `headers={...}` dictionary argument to `HTTPException`.",
+    "answerable": true,
+    "held_out": false
+  },
+  {
+    "id": "q018",
+    "question": "How do I mark an endpoint as deprecated in the OpenAPI schema?",
+    "version": "0.168.4",
+    "type": "single",
+    "expected_chunk_ids": [
+      "0.168.4:tutorial/path-operation-configuration.md#path-operation-configuration-path-operation-configuration-deprecate-a-path-operation-deprecate-a-path-operation:0"
+    ],
+    "reference_answer": "Pass `deprecated=True` to the path operation decorator.",
+    "answerable": true,
+    "held_out": false
+  },
+  {
+    "id": "q019",
+    "question": "How do I convert a Pydantic model containing a `datetime` into JSON-compatible types?",
+    "version": "0.168.4",
+    "type": "single",
+    "expected_chunk_ids": [
+      "0.168.4:tutorial/encoder.md#json-compatible-encoder-json-compatible-encoder:0",
+      "0.168.4:tutorial/encoder.md#json-compatible-encoder-json-compatible-encoder-using-the-jsonable-encoder-using-the-jsonable-encoder:0"
+    ],
+    "reference_answer": "Pass the object to `jsonable_encoder()` from `fastapi.encoders`.",
+    "answerable": true,
+    "held_out": false
+  },
+  {
+    "id": "q020",
+    "question": "How do I create a reusable dependency function and inject it into a route?",
+    "version": "0.168.4",
+    "type": "single",
+    "expected_chunk_ids": [
+      "0.168.4:tutorial/dependencies/index.md#dependencies-dependencies-first-steps-first-steps-import-depends-import-depends:0"
+    ],
+    "reference_answer": "Write a callable dependency function and declare a parameter using `Annotated[..., Depends(your_dep)]`.",
+    "answerable": true,
+    "held_out": false
+  },
+  {
+    "id": "q021",
+    "question": "How do I run cleanup code like closing a database session after a request finishes using a dependency?",
+    "version": "0.168.4",
+    "type": "single",
+    "expected_chunk_ids": [
+      "0.168.4:tutorial/dependencies/dependencies-with-yield.md#dependencies-with-yield-dependencies-with-yield-a-database-dependency-with-yield-a-database-dependency-with-yield:0"
+    ],
+    "reference_answer": "Use `yield` inside the dependency and put the cleanup logic in a `finally` block.",
+    "answerable": true,
+    "held_out": false
+  },
+  {
+    "id": "q022",
+    "question": "How do I apply a dependency to every endpoint across my entire FastAPI app?",
+    "version": "0.168.4",
+    "type": "single",
+    "expected_chunk_ids": [
+      "0.168.4:tutorial/dependencies/global-dependencies.md#global-dependencies-global-dependencies:0"
+    ],
+    "reference_answer": "Pass `dependencies=[Depends(...)]` when instantiating `FastAPI(...)`.",
+    "answerable": true,
+    "held_out": false
+  },
+  {
+    "id": "q023",
+    "question": "How do I add HTTP middleware to run code before and after every request?",
+    "version": "0.168.4",
+    "type": "single",
+    "expected_chunk_ids": [
+      "0.168.4:tutorial/middleware.md#middleware-middleware-create-a-middleware-create-a-middleware:0"
+    ],
+    "reference_answer": "Decorate an async function accepting `(request, call_next)` with `@app.middleware(\"http\")` and call `await call_next(request)`.",
+    "answerable": true,
+    "held_out": false
+  },
+  {
+    "id": "q024",
+    "question": "How do I enable CORS for a frontend running on a different origin?",
+    "version": "0.168.4",
+    "type": "single",
+    "expected_chunk_ids": [
+      "0.168.4:tutorial/cors.md#cors-cross-origin-resource-sharing-cors-cross-origin-resource-sharing-use-corsmiddleware-use-corsmiddleware:0"
+    ],
+    "reference_answer": "Import `CORSMiddleware` from `fastapi.middleware.cors` and register it with `app.add_middleware(...)` and `allow_origins`.",
+    "answerable": true,
+    "held_out": false
+  },
+  {
+    "id": "q025",
+    "question": "How do I schedule a function to run after returning the HTTP response?",
+    "version": "0.168.4",
+    "type": "single",
+    "expected_chunk_ids": [
+      "0.168.4:tutorial/background-tasks.md#background-tasks-background-tasks-using-backgroundtasks-using-backgroundtasks:0"
+    ],
+    "reference_answer": "Add a `BackgroundTasks` parameter to the endpoint and call `background_tasks.add_task(func, ...)`.",
+    "answerable": true,
+    "held_out": true
+  },
+  {
+    "id": "q026",
+    "question": "What client does FastAPI recommend for writing automated endpoint tests, and what package does it require?",
+    "version": "0.168.4",
+    "type": "single",
+    "expected_chunk_ids": [
+      "0.168.4:tutorial/testing.md#testing-testing-using-testclient-using-testclient:0"
+    ],
+    "reference_answer": "Use `TestClient` (from `fastapi.testclient`), which requires installing `httpx`.",
+    "answerable": true,
+    "held_out": true
+  },
+  {
+    "id": "q027",
+    "question": "How do I serve a folder of static files from my FastAPI application?",
+    "version": "0.168.4",
+    "type": "single",
+    "expected_chunk_ids": [
+      "0.168.4:tutorial/static-files.md#static-files-static-files-use-staticfiles-use-staticfiles:0"
+    ],
+    "reference_answer": "Import `StaticFiles` from `fastapi.staticfiles` and mount it using `app.mount(\"/static\", StaticFiles(directory=\"static\"), name=\"static\")`.",
+    "answerable": true,
+    "held_out": true
+  },
+  {
+    "id": "q028",
+    "question": "How do I change the Swagger UI path or disable ReDoc?",
+    "version": "0.168.4",
+    "type": "single",
+    "expected_chunk_ids": [
+      "0.168.4:tutorial/metadata.md#metadata-and-docs-urls-metadata-and-docs-urls-docs-urls-docs-urls:0"
+    ],
+    "reference_answer": "Pass `docs_url=\"/custom\"` and `redoc_url=None` to `FastAPI(...)`.",
+    "answerable": true,
+    "held_out": true
+  },
+  {
+    "id": "q029",
+    "question": "How do I define a WebSocket endpoint in FastAPI?",
+    "version": "0.168.4",
+    "type": "single",
+    "expected_chunk_ids": [
+      "0.168.4:advanced/websockets.md#websockets-websockets-create-a-websocket-create-a-websocket:0"
+    ],
+    "reference_answer": "Use `@app.websocket(\"/ws\")` with a `WebSocket` parameter and call `await websocket.accept()`.",
+    "answerable": true,
+    "held_out": true
+  },
+  {
+    "id": "q030",
+    "question": "How do I replace a dependency with a fake implementation during tests?",
+    "version": "0.168.4",
+    "type": "single",
+    "expected_chunk_ids": [
+      "0.168.4:advanced/testing-dependencies.md#testing-dependencies-with-overrides-testing-dependencies-with-overrides-overriding-dependencies-during-testing-overriding-dependencies-during-testing-use-the-app-dependency-overrides-attribute-use-the-app-dependency-overrides-attribute:0"
+    ],
+    "reference_answer": "Assign the fake callable in `app.dependency_overrides[original_dep] = override_dep`.",
+    "answerable": true,
+    "held_out": true
+  },
+  {
+    "id": "q031",
+    "question": "How do I define a Pydantic request model and validate a nested list of submodels inside it?",
+    "version": "0.168.4",
+    "type": "multi",
+    "expected_chunk_ids": [
+      "0.168.4:tutorial/body.md#request-body-request-body-create-your-data-model-create-your-data-model:0",
+      "0.168.4:tutorial/body-nested-models.md#body-nested-models-body-nested-models-attributes-with-lists-of-submodels-attributes-with-lists-of-submodels:0"
+    ],
+    "reference_answer": "Subclass `BaseModel` for both the parent and child models, then type the parent attribute as `list[ChildModel]`.",
+    "answerable": true,
+    "held_out": false
+  },
+  {
+    "id": "q032",
+    "question": "How do I split endpoints into multiple modules with `APIRouter` and override a dependency when testing them?",
+    "version": "0.168.4",
+    "type": "multi",
+    "expected_chunk_ids": [
+      "0.168.4:tutorial/bigger-applications.md#bigger-applications-multiple-files-bigger-applications-multiple-files-the-main-fastapi-the-main-fastapi-import-the-apirouter-import-the-apirouter:0",
+      "0.168.4:advanced/testing-dependencies.md#testing-dependencies-with-overrides-testing-dependencies-with-overrides-overriding-dependencies-during-testing-overriding-dependencies-during-testing-use-the-app-dependency-overrides-attribute-use-the-app-dependency-overrides-attribute:0"
+    ],
+    "reference_answer": "Import submodules containing `APIRouter` instances into the main app, and set `app.dependency_overrides[dep] = fake_dep` in tests.",
+    "answerable": true,
+    "held_out": false
+  },
+  {
+    "id": "q033",
+    "question": "How do I apply a shared dependency globally to the app and also run cleanup logic with `yield`?",
+    "version": "0.168.4",
+    "type": "multi",
+    "expected_chunk_ids": [
+      "0.168.4:tutorial/dependencies/global-dependencies.md#global-dependencies-global-dependencies:0",
+      "0.168.4:tutorial/dependencies/dependencies-with-yield.md#dependencies-with-yield-dependencies-with-yield-a-database-dependency-with-yield-a-database-dependency-with-yield:0"
+    ],
+    "reference_answer": "Write the dependency using `yield` and `finally` for teardown, and register it via `FastAPI(dependencies=[Depends(...)])`.",
+    "answerable": true,
+    "held_out": false
+  },
+  {
+    "id": "q034",
+    "question": "How do I convert an object with `jsonable_encoder` and return a partial update with `PATCH`?",
+    "version": "0.168.4",
+    "type": "multi",
+    "expected_chunk_ids": [
+      "0.168.4:tutorial/encoder.md#json-compatible-encoder-json-compatible-encoder-using-the-jsonable-encoder-using-the-jsonable-encoder:0",
+      "0.168.4:tutorial/body-updates.md#body-updates-body-updates-partial-updates-with-patch-partial-updates-with-patch-using-pydantic-s-exclude-unset-parameter-using-pydantics-exclude-unset-parameter:0"
+    ],
+    "reference_answer": "Use `model_dump(exclude_unset=True)` to extract only sent fields for `PATCH`, and `jsonable_encoder()` to convert Pydantic models to JSON-compatible dicts before storing.",
+    "answerable": true,
+    "held_out": false
+  },
+  {
+    "id": "q035",
+    "question": "How do I combine custom middleware with `CORSMiddleware` configuration?",
+    "version": "0.168.4",
+    "type": "multi",
+    "expected_chunk_ids": [
+      "0.168.4:tutorial/middleware.md#middleware-middleware-create-a-middleware-create-a-middleware:0",
+      "0.168.4:tutorial/cors.md#cors-cross-origin-resource-sharing-cors-cross-origin-resource-sharing-use-corsmiddleware-use-corsmiddleware:0"
+    ],
+    "reference_answer": "Use `@app.middleware(\"http\")` for custom request/response logic and `app.add_middleware(CORSMiddleware, allow_origins=...)` for CORS.",
+    "answerable": true,
+    "held_out": true
+  },
+  {
+    "id": "q036",
+    "question": "How do I disable underscore conversion in `Header` using `convert_underscores=False`?",
+    "version": "0.168.4",
+    "type": "exact_term",
+    "expected_chunk_ids": [
+      "0.168.4:tutorial/header-params.md#header-parameters-header-parameters-automatic-conversion-automatic-conversion:0"
+    ],
+    "reference_answer": "Pass `convert_underscores=False` to `Header(...)` so underscores in the Python parameter name are not converted to hyphens.",
+    "answerable": true,
+    "held_out": false
+  },
+  {
+    "id": "q037",
+    "question": "What does `RequestValidationError` let you override in FastAPI error handling?",
+    "version": "0.168.4",
+    "type": "exact_term",
+    "expected_chunk_ids": [
+      "0.168.4:tutorial/handling-errors.md#handling-errors-handling-errors-override-the-default-exception-handlers-override-the-default-exception-handlers-override-request-validation-exceptions-override-request-validation-exceptions:0"
+    ],
+    "reference_answer": "Decorating a handler with `@app.exception_handler(RequestValidationError)` lets you customize the response returned when request validation fails.",
+    "answerable": true,
+    "held_out": false
+  },
+  {
+    "id": "q038",
+    "question": "How do I declare a query parameter with a hyphenated name like `item-query` using `alias=`?",
+    "version": "0.168.4",
+    "type": "exact_term",
+    "expected_chunk_ids": [
+      "0.168.4:tutorial/query-params-str-validations.md#query-parameters-and-string-validations-query-parameters-and-string-validations-alias-parameters-alias-parameters:0"
+    ],
+    "reference_answer": "Pass `alias=\"item-query\"` to `Query(alias=\"item-query\")`.",
+    "answerable": true,
+    "held_out": false
+  },
+  {
+    "id": "q039",
+    "question": "How do I document endpoint groups using the `openapi_tags` parameter?",
+    "version": "0.168.4",
+    "type": "exact_term",
+    "expected_chunk_ids": [
+      "0.168.4:tutorial/metadata.md#metadata-and-docs-urls-metadata-and-docs-urls-metadata-for-tags-metadata-for-tags:0",
+      "0.168.4:tutorial/metadata.md#metadata-and-docs-urls-metadata-and-docs-urls-metadata-for-tags-metadata-for-tags-create-metadata-for-tags-create-metadata-for-tags:0"
+    ],
+    "reference_answer": "Pass a list of tag metadata dictionaries to `FastAPI(openapi_tags=tags_metadata)`.",
+    "answerable": true,
+    "held_out": false
+  },
+  {
+    "id": "q040",
+    "question": "How do I stream a generator response with `StreamingResponse`?",
+    "version": "0.168.4",
+    "type": "exact_term",
+    "expected_chunk_ids": [
+      "0.168.4:advanced/custom-response.md#custom-response-html-stream-file-others-custom-response-html-stream-file-others-available-responses-available-responses-streamingresponse-streamingresponse:0"
+    ],
+    "reference_answer": "Return a `StreamingResponse` wrapping an async generator or normal generator/iterator.",
+    "answerable": true,
+    "held_out": true
+  },
+  {
+    "id": "q041",
+    "question": "In FastAPI 0.99.1, how do I declare example request data on a Pydantic model using `schema_extra`?",
+    "version": "0.99.1",
+    "type": "version_sensitive",
+    "expected_chunk_ids": [
+      "0.99.1:tutorial/schema-extra-example.md#declare-request-example-data-pydantic-schema-extra:0"
+    ],
+    "reference_answer": "In Pydantic v1 (FastAPI 0.99.1), define an inner `class Config` with `schema_extra = {\"example\": ...}`.",
+    "answerable": true,
+    "held_out": false
+  },
+  {
+    "id": "q042",
+    "question": "In FastAPI 0.168.4, how do I add extra JSON Schema example data to a Pydantic model?",
+    "version": "0.168.4",
+    "type": "version_sensitive",
+    "expected_chunk_ids": [
+      "0.168.4:tutorial/schema-extra-example.md#declare-request-example-data-declare-request-example-data-extra-json-schema-data-in-pydantic-models-extra-json-schema-data-in-pydantic-models:0"
+    ],
+    "reference_answer": "Use `model_config = {\"json_schema_extra\": {\"examples\": [...]}}` on the Pydantic model.",
+    "answerable": true,
+    "held_out": false
+  },
+  {
+    "id": "q043",
+    "question": "In FastAPI 0.99.1, where do I import `BaseSettings` from when reading a `.env` file?",
+    "version": "0.99.1",
+    "type": "version_sensitive",
+    "expected_chunk_ids": [
+      "0.99.1:advanced/settings.md#settings-and-environment-variables-settings-in-another-module-read-settings-from-env:0"
+    ],
+    "reference_answer": "In FastAPI 0.99.1 (Pydantic v1), import `BaseSettings` directly from `pydantic`.",
+    "answerable": true,
+    "held_out": false
+  },
+  {
+    "id": "q044",
+    "question": "In FastAPI 0.168.4, how do I configure `env_file` in `Settings` using `SettingsConfigDict`?",
+    "version": "0.168.4",
+    "type": "version_sensitive",
+    "expected_chunk_ids": [
+      "0.168.4:advanced/settings.md#settings-and-environment-variables-settings-and-environment-variables-reading-a-env-file-reading-a-env-file-read-settings-from-env-read-settings-from-env:0"
+    ],
+    "reference_answer": "Import `BaseSettings` and `SettingsConfigDict` from `pydantic_settings` and set `model_config = SettingsConfigDict(env_file=\".env\")`.",
+    "answerable": true,
+    "held_out": false
+  },
+  {
+    "id": "q045",
+    "question": "In FastAPI 0.99.1, which Pydantic method is documented for partial `PATCH` updates with `exclude_unset`?",
+    "version": "0.99.1",
+    "type": "version_sensitive",
+    "expected_chunk_ids": [
+      "0.99.1:tutorial/body-updates.md#body-updates-partial-updates-with-patch-using-pydantic-s-exclude-unset-parameter:0"
+    ],
+    "reference_answer": "In FastAPI 0.99.1, the docs use Pydantic's `.dict(exclude_unset=True)` method.",
+    "answerable": true,
+    "held_out": true
+  },
+  {
+    "id": "q046",
+    "question": "What is the capital city of France?",
+    "version": "0.168.4",
+    "type": "unanswerable",
+    "expected_chunk_ids": [],
+    "reference_answer": null,
+    "answerable": false,
+    "held_out": false
+  },
+  {
+    "id": "q047",
+    "question": "How do I configure a Kubernetes HorizontalPodAutoscaler for FastAPI with exact CPU thresholds recommended in the docs?",
+    "version": "0.168.4",
+    "type": "unanswerable",
+    "expected_chunk_ids": [],
+    "reference_answer": null,
+    "answerable": false,
+    "held_out": false
+  },
+  {
+    "id": "q048",
+    "question": "What built-in Django admin URL does FastAPI mount automatically at startup?",
+    "version": "0.168.4",
+    "type": "unanswerable",
+    "expected_chunk_ids": [],
+    "reference_answer": null,
+    "answerable": false,
+    "held_out": false
+  },
+  {
+    "id": "q049",
+    "question": "How do I bake sourdough bread at 450 degrees Fahrenheit?",
+    "version": "0.99.1",
+    "type": "unanswerable",
+    "expected_chunk_ids": [],
+    "reference_answer": null,
+    "answerable": false,
+    "held_out": false
+  },
+  {
+    "id": "q050",
+    "question": "Which FastAPI built-in class sends SMS messages through Twilio natively?",
+    "version": "0.168.4",
+    "type": "unanswerable",
+    "expected_chunk_ids": [],
+    "reference_answer": null,
+    "answerable": false,
+    "held_out": true
+  }
+]
