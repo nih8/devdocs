@@ -12,6 +12,7 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
+
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 load_dotenv(PROJECT_ROOT / ".env")
 
@@ -96,6 +97,26 @@ ENABLE_EXACT_CACHE: bool = os.getenv("ENABLE_EXACT_CACHE", "false").lower() == "
 
 # Fault injection for reliability testing (e.g. "timeout", "rate_limit", "500")
 GATEWAY_FAULT: str = os.getenv("GATEWAY_FAULT", "")
+
+# Paths (adjust if already defined)
+BASE_DIR = Path(__file__).resolve().parent.parent
+DATA_DIR = BASE_DIR / "data"
+INDEX_DIR = DATA_DIR / "index"
+CHROMA_DIR = INDEX_DIR / "chroma"
+BM25_PATH = INDEX_DIR / "bm25_index.pkl"
+
+# Retrieval & Milestone 3 settings
+DEFAULT_VERSION = "latest"
+RRF_K = 60
+RERANKER_MODEL = "cross-encoder/ms-marco-MiniLM-L-6-v2"
+HYBRID_CANDIDATE_K = 40      # candidates pulled per retriever before RRF
+RERANK_CANDIDATE_K = 40      # candidates sent to cross-encoder
+TOP_K_DEFAULT = 5            # final chunks returned to LLM
+
+# Version-aware abstention threshold (tune after running evals)
+ABSTAIN_THRESHOLD_VECTOR = 0.35
+ABSTAIN_THRESHOLD_HYBRID = 0.015
+ABSTAIN_THRESHOLD_RERANK = -2.0  # cross-encoder logits can be negative
 
 
 @dataclass(frozen=True)

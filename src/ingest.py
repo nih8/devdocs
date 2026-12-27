@@ -22,6 +22,12 @@ import chromadb
 
 from src import config
 from src.schemas import Chunk, Doc
+import pickle
+import re
+from rank_bm25 import BM25Okapi
+from src import config
+
+_TOKEN_RE = re.compile(r"[A-Za-z0-9_./:-]+")
 
 logger = logging.getLogger(__name__)
 
@@ -547,11 +553,30 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.dry_run:
         return 0
-
+    save_bm25_index(chunks, version=version, rebuild=args.rebuild)
     count = build_index(chunks, version=version, rebuild=args.rebuild)
     print(f"[done] Indexed {count} chunks for version {version}.")
     return 0
 
+def save_bm25_index(chunks: list[Chunk], version: str, rebuild: bool = False) -> None:
+    """Build and persist BM25 index alongside the Chroma collection, preserving other versions."""
+    config.BM25_PATH.parent.mkdir(parents=True, exist_ok=True)
+
+    existing_chunks: list[Chunk] = []
+    if config.BM25_PATH.exists():
+        with config.BM25_PATH.open("rb") as f:
+            data = pickle.load(f)
+            existing_chunks = data.get("chunks", [])
+
+    # Keep chunks from other versions; replace this version's chunks
+    merged = [c for c in existing_chunks if c.version != version]
+    merged.extend(chunks)
+
+    tokenized_corpus = [[t.lower() for t in _TOKEN_RE.findall(c.text)] for c in merged]
+    bm25 = BM25Okapi(tokenized_corpus)
+    with config.BM25_PATH.open("wb") as f:
+        pickle.dump({"bm25": bm25, "chunks": merged}, f)
+    print(f"Saved BM25 index ({len(merged)} total chunks, updated version {version}) -> {config.BM25_PATH}")
 
 if __name__ == "__main__":
     raise SystemExit(main())

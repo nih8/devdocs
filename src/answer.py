@@ -106,16 +106,25 @@ def answer_question(
     start = time.perf_counter()
     query_id = new_query_id()
     resolved_version = config.resolve_version(version)
-    threshold = (
-        config.ABSTAIN_THRESHOLD if abstain_threshold is None else abstain_threshold
-    )
 
     retrieved = (
-        retrieved_override
-        if retrieved_override is not None
-        else retrieve(question, mode=mode, version=resolved_version, top_k=top_k)
-    )
+            retrieved_override
+            if retrieved_override is not None
+            else retrieve(question, mode=mode, version=resolved_version, top_k=top_k)
+        )
     top_chunk_ids = [r.chunk.chunk_id for r in retrieved]
+    
+    if abstain_threshold is not None:
+        threshold = abstain_threshold
+    elif retrieved and retrieved[0].source == "fused":
+        threshold = 0.015   # RRF scores are ~0.015–0.033
+    elif retrieved and retrieved[0].source == "reranked":
+        threshold = -2.0    # Cross-encoder logits can be negative
+    else:
+        threshold = config.ABSTAIN_THRESHOLD
+    
+
+    
 
     # Abstain before calling the LLM if retrieval confidence is too low.
     if not retrieved or retrieved[0].score < threshold:
