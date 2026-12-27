@@ -17,6 +17,7 @@ data/chroma/
 data/bm25/
 data/cache/
 data/poisoned_chroma/
+data/index/
 
 # Logs
 logs/
@@ -27,3 +28,6 @@ logs/
 Thumbs.db
 .vscode/
 .idea/
+
+*.bin
+*.pkl
